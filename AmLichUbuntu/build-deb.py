@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Builds a standards-compliant Debian/Ubuntu .deb installer package
-(AmLichVietNam-2.4.0-amd64.deb) directly from the unpacked linux-x64 publish output.
+(AmLichVietNam-2.4.1-amd64.deb) directly from the unpacked linux-x64 publish output.
 """
 import gzip
 import hashlib
@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 STAGE_DIR = ROOT / "AmLichUbuntu" / "bin" / "deb-stage"
 ICON_SRC = ROOT / "AmLichDesktop" / "Assets" / "app-logo.png"
 OUT_DIR = ROOT / "Publish-Ubuntu"
-DEB_PATH = OUT_DIR / "AmLichVietNam-2.4.0-amd64.deb"
+DEB_PATH = OUT_DIR / "AmLichVietNam-2.4.1-amd64.deb"
 
 PKG_NAME = "amlich-vietnam"
-VERSION = "2.4.0"
+VERSION = "2.4.1"
 ARCH = "amd64"
 NOW = int(time.time())
 

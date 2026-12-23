@@ -32,7 +32,9 @@ public enum UbuntuIconKind
     Edit,
     Close,
     Check,
-    Pin
+    Pin,
+    VolumeOn,
+    VolumeOff
 }
 
 public static class UbuntuIconFactory
@@ -161,6 +163,16 @@ public static class UbuntuIconFactory
             case UbuntuIconKind.Pin:
                 AddPath(canvas, "M 12,17 L 12,22", stroke, strokeThickness);
                 AddPath(canvas, "M 5,17 L 19,17 L 17,12 L 17,6 L 18.5,4 L 5.5,4 L 7,6 L 7,12 Z", stroke, strokeThickness);
+                break;
+
+            case UbuntuIconKind.VolumeOn:
+                AddPath(canvas, "M 4,9.5 L 8.5,9.5 L 13.5,5.5 L 13.5,18.5 L 8.5,14.5 L 4,14.5 Z", stroke, strokeThickness);
+                AddPath(canvas, "M 16.8,9 A 4.2,4.2 0 0 1 16.8,15 M 19.3,6.5 A 7.8,7.8 0 0 1 19.3,17.5", stroke, strokeThickness);
+                break;
+
+            case UbuntuIconKind.VolumeOff:
+                AddPath(canvas, "M 4,9.5 L 8.5,9.5 L 13.5,5.5 L 13.5,18.5 L 8.5,14.5 L 4,14.5 Z", stroke, strokeThickness);
+                AddPath(canvas, "M 16.5,9.5 L 21,14.5 M 21,9.5 L 16.5,14.5", stroke, strokeThickness);
                 break;
         }
 

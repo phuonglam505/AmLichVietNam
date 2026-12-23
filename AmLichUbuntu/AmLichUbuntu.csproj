@@ -10,7 +10,7 @@
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
-    <Version>2.4.0</Version>
+    <Version>2.4.1</Version>
     <Product>Âm Lịch Desktop (Ubuntu)</Product>
     <Authors>hophuonglam@outlook.com</Authors>
     <Description>Phần mềm Âm Lịch Việt Nam đặt trên màn hình Desktop cho Ubuntu Linux</Description>
@@ -41,10 +41,12 @@
     <Compile Include="..\AmLichDesktop\Services\CloudSyncHelper.cs" Link="Shared\Services\CloudSyncHelper.cs" />
   </ItemGroup>
 
-  <!-- Embed app logo and all 30 Vietnamese heritage backgrounds -->
+  <!-- Embed app logo, all 30 Vietnamese heritage backgrounds, and real holiday audio -->
   <ItemGroup>
     <AvaloniaResource Include="..\AmLichDesktop\Assets\app-logo.png" Link="Assets\app-logo.png" />
     <AvaloniaResource Include="..\AmLichDesktop\Assets\Backgrounds\bg_*.jpg" Link="Assets\Backgrounds\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\AmLichDesktop\Assets\Audio\*.mp3" Link="Assets\Audio\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\AmLichDesktop\Assets\Audio\*.wav" Link="Assets\Audio\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

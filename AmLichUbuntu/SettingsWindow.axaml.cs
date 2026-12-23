@@ -37,6 +37,9 @@ public partial class SettingsWindow : Window
     private string _draftCustomFolder = string.Empty;
     private bool _draftAutoGCal;
     private bool _draftDndMode;
+    private bool _draftDesktopEffects;
+    private bool _draftCelebrationSound;
+    private double _draftCelebrationVolume;
 
     public SettingsWindow()
     {
@@ -90,7 +93,10 @@ public partial class SettingsWindow : Window
         ReminderViewFilter = s.ReminderViewFilter,
         CustomRemindersFolder = s.CustomRemindersFolder,
         AutoOpenGoogleCalendarOnAdd = s.AutoOpenGoogleCalendarOnAdd,
-        DoNotDisturbMode = s.DoNotDisturbMode
+        DoNotDisturbMode = s.DoNotDisturbMode,
+        EnableDesktopCelebrationEffects = s.EnableDesktopCelebrationEffects,
+        EnableCelebrationSound = s.EnableCelebrationSound,
+        CelebrationVolume = s.CelebrationVolume
     };
 
     private void PositionBesideHost()
@@ -126,6 +132,9 @@ public partial class SettingsWindow : Window
         _draftCustomFolder = s.CustomRemindersFolder ?? string.Empty;
         _draftAutoGCal = s.AutoOpenGoogleCalendarOnAdd;
         _draftDndMode = s.DoNotDisturbMode;
+        _draftDesktopEffects = s.EnableDesktopCelebrationEffects;
+        _draftCelebrationSound = s.EnableCelebrationSound;
+        _draftCelebrationVolume = Math.Clamp(s.CelebrationVolume, 0.10, 1.0);
 
         OpacitySlider.Value = _draftOpacity;
         OpacityValueText.Text = $"{(int)Math.Round(_draftOpacity * 100)}%";
@@ -139,6 +148,10 @@ public partial class SettingsWindow : Window
         StartupCheck.IsChecked = _draftStartup;
         AutoGoogleCalCheck.IsChecked = _draftAutoGCal;
         DndModeCheck.IsChecked = _draftDndMode;
+        DesktopEffectsCheck.IsChecked = _draftDesktopEffects;
+        CelebrationSoundCheck.IsChecked = _draftCelebrationSound;
+        CelebrationVolumeSlider.Value = _draftCelebrationVolume;
+        CelebrationVolumeValueText.Text = $"{(int)Math.Round(_draftCelebrationVolume * 100)}%";
 
         RefreshVisuals();
         _isSyncing = false;
@@ -275,7 +288,7 @@ public partial class SettingsWindow : Window
         _host.PreviewSettings(
             _draftShape, _draftDisplayMode, _draftTheme, _draftLayerMode, _draftOpacity, _draftTextOpacity,
             _draftFrameStyle, _draftFontStyle, _draftSizeScale, _draftBgMode, _draftFixedBgIndex, _draftBgOpacity,
-            _draftAlertPosition, _draftRemFilter, _draftDndMode);
+            _draftAlertPosition, _draftRemFilter, _draftDndMode, _draftDesktopEffects, _draftCelebrationSound, _draftCelebrationVolume);
         RefreshVisuals();
     }
 
@@ -345,6 +358,15 @@ public partial class SettingsWindow : Window
     private void AlertCorner_Click(object? s, RoutedEventArgs e) { _draftAlertPosition = ReminderAlertPosition.BottomRightCorner; PushPreview(); }
     private void TestReminderAlert_Click(object? s, RoutedEventArgs e) => _host.ShowPreviewReminderAlert(_draftAlertPosition);
     private void DndModeCheck_Changed(object? s, RoutedEventArgs e) { if (_isSyncing) return; _draftDndMode = DndModeCheck.IsChecked == true; PushPreview(); }
+    private void DesktopEffectsCheck_Changed(object? s, RoutedEventArgs e) { if (_isSyncing) return; _draftDesktopEffects = DesktopEffectsCheck.IsChecked == true; PushPreview(); }
+    private void CelebrationSoundCheck_Changed(object? s, RoutedEventArgs e) { if (_isSyncing) return; _draftCelebrationSound = CelebrationSoundCheck.IsChecked == true; PushPreview(); }
+    private void CelebrationVolumeSlider_ValueChanged(object? s, RangeBaseValueChangedEventArgs e) { if (_isSyncing || CelebrationVolumeValueText is null) return; _draftCelebrationVolume = Math.Clamp(e.NewValue, 0.10, 1.0); CelebrationVolumeValueText.Text = $"{(int)Math.Round(_draftCelebrationVolume * 100)}%"; PushPreview(); }
+
+    private void PreviewTetEffect_Click(object? s, RoutedEventArgs e) { PushPreview(); _host.TriggerDesktopCelebration(UbuntuCelebrationMode.TetFireworks, 18.0); }
+    private void Preview30AprilEffect_Click(object? s, RoutedEventArgs e) { PushPreview(); _host.TriggerDesktopCelebration(UbuntuCelebrationMode.Reunification30AprilFireworks, 18.0); }
+    private void PreviewMidAutumnEffect_Click(object? s, RoutedEventArgs e) { PushPreview(); _host.TriggerDesktopCelebration(UbuntuCelebrationMode.MidAutumnMoonLanterns, 20.0); }
+    private void PreviewChristmasEffect_Click(object? s, RoutedEventArgs e) { PushPreview(); _host.TriggerDesktopCelebration(UbuntuCelebrationMode.ChristmasSnowfall, 20.0); }
+    private void StopEffects_Click(object? s, RoutedEventArgs e) => _host.StopDesktopCelebration();
 
     private void LayerNormal_Click(object? s, RoutedEventArgs e) { _draftLayerMode = WidgetLayerMode.Normal; PushPreview(); }
     private void LayerTop_Click(object? s, RoutedEventArgs e) { _draftLayerMode = WidgetLayerMode.AlwaysOnTop; PushPreview(); }
@@ -432,11 +454,13 @@ public partial class SettingsWindow : Window
         _draftStartup = StartupCheck.IsChecked == true;
         _draftAutoGCal = AutoGoogleCalCheck.IsChecked == true;
         _draftDndMode = DndModeCheck.IsChecked == true;
+        _draftDesktopEffects = DesktopEffectsCheck.IsChecked == true;
+        _draftCelebrationSound = CelebrationSoundCheck.IsChecked == true;
         _host.CommitSettings(
             _draftShape, _draftDisplayMode, _draftTheme, _draftLayerMode, _draftOpacity, _draftTextOpacity,
             _draftFrameStyle, _draftFontStyle, _draftSizeScale, _draftStartup, (WeatherCityBox.Text ?? string.Empty).Trim(),
             _draftBgMode, _draftFixedBgIndex, _draftBgOpacity, _draftAlertPosition, _draftRemFilter,
-            _draftCustomFolder, _draftAutoGCal, _draftDndMode);
+            _draftCustomFolder, _draftAutoGCal, _draftDndMode, _draftDesktopEffects, _draftCelebrationSound, _draftCelebrationVolume);
         _isCommitted = true;
         Close();
     }

@@ -77,6 +77,14 @@
                         <MenuItem Header="Tra cứu đổi ngày Âm ↔ Dương..." Click="OpenDateLookup_Click"/>
                         <MenuItem Header="Về ngày hôm nay" Click="TodayButton_Click"/>
                         <Separator/>
+                        <MenuItem Header="Hiệu ứng lễ hội">
+                            <MenuItem Header="Pháo hoa Tết Nguyên Đán" Click="TriggerTetEffect_Click"/>
+                            <MenuItem Header="Pháo hoa 30/4 &amp; 2/9" Click="Trigger30AprilEffect_Click"/>
+                            <MenuItem Header="Rằm Trung Thu (Trăng &amp; Đèn lồng)" Click="TriggerMidAutumnEffect_Click"/>
+                            <MenuItem Header="Giáng Sinh (Tuyết rơi &amp; Đèn Noel)" Click="TriggerChristmasEffect_Click"/>
+                            <Separator/>
+                            <MenuItem Header="Dừng hiệu ứng đang phát" Click="StopCelebration_Click"/>
+                        </MenuItem>
                         <MenuItem x:Name="CtxDndItem" Header="Chế độ Không làm phiền" Click="ToggleDnd_Click"/>
                         <MenuItem x:Name="CtxLockItem" Header="Khóa vị trí kéo thả" Click="LockButton_Click"/>
                         <Separator/>

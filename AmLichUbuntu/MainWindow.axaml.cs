@@ -41,6 +41,8 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _weatherCts;
     private SettingsWindow? _settingsWindow;
     private DateLookupWindow? _lookupWindow;
+    private UbuntuCelebrationOverlay? _celebrationOverlay;
+    private string? _lastAutoCelebrationSlotKey;
 
     private int _activeBackgroundIndex = 1;
     private int _loadedBackgroundIndex = -1;
@@ -207,6 +209,25 @@ public partial class MainWindow : Window
             var todayItem = new NativeMenuItem("Về ngày hôm nay");
             todayItem.Click += (_, _) => { if (!IsVisible) Show(); JumpToToday(); };
 
+            var effectsSub = new NativeMenu();
+            var fxTet = new NativeMenuItem("Pháo hoa Tết Nguyên Đán");
+            fxTet.Click += (_, _) => TriggerDesktopCelebration(UbuntuCelebrationMode.TetFireworks, 18.0);
+            var fx304 = new NativeMenuItem("Pháo hoa 30/4 & 2/9");
+            fx304.Click += (_, _) => TriggerDesktopCelebration(UbuntuCelebrationMode.Reunification30AprilFireworks, 18.0);
+            var fxMid = new NativeMenuItem("Rằm Trung Thu");
+            fxMid.Click += (_, _) => TriggerDesktopCelebration(UbuntuCelebrationMode.MidAutumnMoonLanterns, 20.0);
+            var fxXmas = new NativeMenuItem("Giáng Sinh (Noel)");
+            fxXmas.Click += (_, _) => TriggerDesktopCelebration(UbuntuCelebrationMode.ChristmasSnowfall, 20.0);
+            var fxStop = new NativeMenuItem("Dừng hiệu ứng");
+            fxStop.Click += (_, _) => StopDesktopCelebration();
+            effectsSub.Add(fxTet);
+            effectsSub.Add(fx304);
+            effectsSub.Add(fxMid);
+            effectsSub.Add(fxXmas);
+            effectsSub.Add(new NativeMenuItemSeparator());
+            effectsSub.Add(fxStop);
+            var effectsRoot = new NativeMenuItem("Hiệu ứng lễ hội") { Menu = effectsSub };
+
             _trayDndItem = new NativeMenuItem(_settings.DoNotDisturbMode ? "✓ Không làm phiền (Đang bật)" : "Không làm phiền");
             _trayDndItem.Click += (_, _) => ToggleDndMode();
 
@@ -220,6 +241,7 @@ public partial class MainWindow : Window
             menu.Add(lookupItem);
             menu.Add(todayItem);
             menu.Add(new NativeMenuItemSeparator());
+            menu.Add(effectsRoot);
             menu.Add(_trayDndItem);
             menu.Add(settingsItem);
             menu.Add(new NativeMenuItemSeparator());
@@ -250,6 +272,7 @@ public partial class MainWindow : Window
         RestoreWindowPosition();
         SetupTrayIcon();
         CheckDueReminders();
+        CheckAutoCelebrationSchedule();
         if (ModeUsesWeather(_settings.DisplayMode))
         {
             _ = RefreshWeatherAsync(forceResolveLocation: false);
@@ -274,6 +297,7 @@ public partial class MainWindow : Window
         _weatherCts?.Dispose();
         _settingsWindow?.Close();
         _lookupWindow?.Close();
+        StopDesktopCelebration();
         foreach (var alert in _activeAlerts.ToList()) alert.ForceClose();
         _activeAlerts.Clear();
         _reminderService.Dispose();
@@ -1049,6 +1073,7 @@ public partial class MainWindow : Window
 
         UpdateLiveClock();
         CheckDueReminders();
+        CheckAutoCelebrationSchedule();
     }
 
     private void UpdateLiveClock()
@@ -1904,7 +1929,10 @@ public partial class MainWindow : Window
         double bgOpacity,
         ReminderAlertPosition alertPos,
         ReminderViewFilter remFilter,
-        bool dndMode)
+        bool dndMode,
+        bool enableDesktopEffects,
+        bool enableCelebrationSound,
+        double celebrationVolume)
     {
         bool modeChanged = _settings.DisplayMode != displayMode;
         _settings.ShapeStyle = shapeStyle;
@@ -1923,6 +1951,10 @@ public partial class MainWindow : Window
         _settings.ReminderAlertPosition = alertPos;
         _settings.ReminderViewFilter = remFilter;
         _settings.DoNotDisturbMode = dndMode;
+        _settings.EnableDesktopCelebrationEffects = enableDesktopEffects;
+        _settings.EnableCelebrationSound = enableCelebrationSound;
+        _settings.CelebrationVolume = Math.Clamp(celebrationVolume, 0.10, 1.0);
+        _celebrationOverlay?.UpdateSoundVolume(_settings.CelebrationVolume);
 
         if (bgMode == WidgetBackgroundMode.Fixed) _activeBackgroundIndex = _settings.FixedBackgroundIndex;
 
@@ -1971,12 +2003,15 @@ public partial class MainWindow : Window
         ReminderViewFilter remFilter,
         string customFolder,
         bool autoGCal,
-        bool dndMode)
+        bool dndMode,
+        bool enableDesktopEffects,
+        bool enableCelebrationSound,
+        double celebrationVolume)
     {
         bool cityChanged = !string.Equals(_settings.WeatherCity ?? string.Empty, weatherCity, StringComparison.OrdinalIgnoreCase);
         bool folderChanged = !string.Equals(_settings.CustomRemindersFolder ?? string.Empty, customFolder ?? string.Empty, StringComparison.OrdinalIgnoreCase);
 
-        PreviewSettings(shapeStyle, displayMode, theme, layerMode, opacity, textOpacity, frameStyle, fontStyle, sizeScale, bgMode, fixedBgIdx, bgOpacity, alertPos, remFilter, dndMode);
+        PreviewSettings(shapeStyle, displayMode, theme, layerMode, opacity, textOpacity, frameStyle, fontStyle, sizeScale, bgMode, fixedBgIdx, bgOpacity, alertPos, remFilter, dndMode, enableDesktopEffects, enableCelebrationSound, celebrationVolume);
 
         _settings.CustomRemindersFolder = (customFolder ?? string.Empty).Trim();
         _settings.AutoOpenGoogleCalendarOnAdd = autoGCal;
@@ -2027,6 +2062,9 @@ public partial class MainWindow : Window
         _settings.CustomRemindersFolder = snap.CustomRemindersFolder;
         _settings.AutoOpenGoogleCalendarOnAdd = snap.AutoOpenGoogleCalendarOnAdd;
         _settings.DoNotDisturbMode = snap.DoNotDisturbMode;
+        _settings.EnableDesktopCelebrationEffects = snap.EnableDesktopCelebrationEffects;
+        _settings.EnableCelebrationSound = snap.EnableCelebrationSound;
+        _settings.CelebrationVolume = snap.CelebrationVolume;
         _activeBackgroundIndex = origBg;
 
         LinuxSettingsService.Save(_settings);
@@ -2058,6 +2096,9 @@ public partial class MainWindow : Window
         _settings.ReminderViewFilter = s.ReminderViewFilter;
         _settings.AutoOpenGoogleCalendarOnAdd = s.AutoOpenGoogleCalendarOnAdd;
         _settings.DoNotDisturbMode = s.DoNotDisturbMode;
+        _settings.EnableDesktopCelebrationEffects = s.EnableDesktopCelebrationEffects;
+        _settings.EnableCelebrationSound = s.EnableCelebrationSound;
+        _settings.CelebrationVolume = s.CelebrationVolume;
 
         if (payload.Reminders is not null)
             _reminderService.MergeFromCloud(payload.Reminders);
@@ -2071,6 +2112,48 @@ public partial class MainWindow : Window
     // =========================================================================
     // UI EVENT HANDLERS
     // =========================================================================
+
+    public void TriggerDesktopCelebration(UbuntuCelebrationMode mode, double durationSeconds = 18.0)
+    {
+        if (mode == UbuntuCelebrationMode.None) return;
+        StopDesktopCelebration();
+
+        _celebrationOverlay = new UbuntuCelebrationOverlay(
+            mode,
+            durationSeconds,
+            enableSound: _settings.EnableCelebrationSound,
+            soundVolume: _settings.CelebrationVolume);
+        _celebrationOverlay.Closed += (_, _) => _celebrationOverlay = null;
+        _celebrationOverlay.Show();
+    }
+
+    public void StopDesktopCelebration()
+    {
+        if (_celebrationOverlay is null) return;
+        var overlay = _celebrationOverlay;
+        _celebrationOverlay = null;
+        overlay.BeginSmoothStop();
+    }
+
+    private void CheckAutoCelebrationSchedule()
+    {
+        if (!_settings.EnableDesktopCelebrationEffects || _settings.DoNotDisturbMode) return;
+        if (_celebrationOverlay is not null) return;
+
+        DateTime now = DateTime.Now;
+        string? slotKey = UbuntuCelebrationOverlay.GetAutoCelebrationSlotKey(now, _cachedTodayLunar, out var mode);
+        if (string.IsNullOrEmpty(slotKey) || mode == UbuntuCelebrationMode.None) return;
+        if (string.Equals(_lastAutoCelebrationSlotKey, slotKey, StringComparison.Ordinal)) return;
+
+        _lastAutoCelebrationSlotKey = slotKey;
+        TriggerDesktopCelebration(mode, 18.0);
+    }
+
+    private void TriggerTetEffect_Click(object? s, RoutedEventArgs e) => TriggerDesktopCelebration(UbuntuCelebrationMode.TetFireworks, 18.0);
+    private void Trigger30AprilEffect_Click(object? s, RoutedEventArgs e) => TriggerDesktopCelebration(UbuntuCelebrationMode.Reunification30AprilFireworks, 18.0);
+    private void TriggerMidAutumnEffect_Click(object? s, RoutedEventArgs e) => TriggerDesktopCelebration(UbuntuCelebrationMode.MidAutumnMoonLanterns, 20.0);
+    private void TriggerChristmasEffect_Click(object? s, RoutedEventArgs e) => TriggerDesktopCelebration(UbuntuCelebrationMode.ChristmasSnowfall, 20.0);
+    private void StopCelebration_Click(object? s, RoutedEventArgs e) => StopDesktopCelebration();
 
     private void OpenDateLookup_Click(object? s, RoutedEventArgs e) => OpenDateLookupWindow();
 
