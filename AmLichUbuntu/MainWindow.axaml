@@ -1,0 +1,688 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:AmLichDesktop.Models"
+        x:Class="AmLichUbuntu.MainWindow"
+        Title="Âm Lịch Việt Nam"
+        Icon="avares://AmLichUbuntu/Assets/app-logo.png"
+        SizeToContent="WidthAndHeight"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        CanResize="False"
+        ShowInTaskbar="True"
+        WindowStartupLocation="Manual">
+
+    <Window.Styles>
+        <Style Selector="Button.iconBtn">
+            <Setter Property="Width" Value="26"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button.iconBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        </Style>
+        <Style Selector="Button.pillBtn">
+            <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SubCardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="9,3"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.pillBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        </Style>
+        <Style Selector="TextBox.cleanInput">
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SubCardBorderBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentSoftBrush}"/>
+            <Setter Property="SelectionForegroundBrush" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="TextBox.cleanInput:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="TextBox.cleanInput:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentGoldBrush}"/>
+        </Style>
+        <Style Selector="TextBox.cleanInput:focus">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="TextBox.cleanInput:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentGoldBrush}"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="10">
+        <LayoutTransformControl x:Name="RootScaleHost">
+            <Border x:Name="MainCard"
+                    Width="376"
+                    CornerRadius="22"
+                    Background="#01000000"
+                    PointerPressed="WidgetSurface_PointerPressed">
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Tra cứu đổi ngày Âm ↔ Dương..." Click="OpenDateLookup_Click"/>
+                        <MenuItem Header="Về ngày hôm nay" Click="TodayButton_Click"/>
+                        <Separator/>
+                        <MenuItem x:Name="CtxDndItem" Header="Chế độ Không làm phiền" Click="ToggleDnd_Click"/>
+                        <MenuItem x:Name="CtxLockItem" Header="Khóa vị trí kéo thả" Click="LockButton_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Cài đặt lịch, hình dáng &amp; thời tiết..." Click="SettingsButton_Click"/>
+                        <MenuItem Header="Ẩn xuống khay hệ thống" Click="HideButton_Click"/>
+                        <MenuItem Header="Thoát Âm Lịch" Click="ExitMenu_Click"/>
+                    </ContextMenu>
+                </Border.ContextMenu>
+
+                <Grid>
+                    <!-- Outer Theme Background Layer -->
+                    <Border x:Name="MainCardBgLayer"
+                            Background="{DynamicResource WidgetBgBrush}"
+                            BorderBrush="{DynamicResource WidgetBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="22"
+                            BoxShadow="0 8 24 0 #55000000"
+                            IsHitTestVisible="False"/>
+
+                    <!-- Vietnamese Heritage Wallpaper Layer (30 embedded artworks) -->
+                    <Border x:Name="WallpaperLayer"
+                            IsVisible="False"
+                            CornerRadius="21"
+                            ClipToBounds="True"
+                            IsHitTestVisible="False">
+                        <Image x:Name="WallpaperImage" Stretch="UniformToFill"/>
+                    </Border>
+
+                    <!-- Subtle Wallpaper Readability Scrim -->
+                    <Border x:Name="WallpaperScrimLayer"
+                            IsVisible="False"
+                            CornerRadius="21"
+                            Background="{DynamicResource WidgetBgBrush}"
+                            Opacity="0.44"
+                            IsHitTestVisible="False"/>
+
+                    <!-- ========================================================= -->
+                    <!-- STANDARD CONTENT (Vertical / Octagon / Horizontal Wide)   -->
+                    <!-- ========================================================= -->
+                    <StackPanel x:Name="ContentRootPanel">
+                        <!-- Draggable Top Header -->
+                        <Border x:Name="DragHeaderBar"
+                                CornerRadius="21,21,0,0"
+                                Padding="13,9,11,6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                    <ContentControl x:Name="DragGripIcon"
+                                                    Width="14"
+                                                    Height="14"
+                                                    Opacity="0.48"
+                                                    VerticalAlignment="Center"/>
+                                    <Border x:Name="AppLogoBorder"
+                                            CornerRadius="7"
+                                            ClipToBounds="True"
+                                            Width="24"
+                                            Height="24"
+                                            BorderBrush="#66FBBF24"
+                                            BorderThickness="1">
+                                        <Image Source="avares://AmLichUbuntu/Assets/app-logo.png"
+                                               Width="24"
+                                               Height="24"
+                                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    </Border>
+                                    <TextBlock x:Name="WidgetTitleText"
+                                               Text="ÂM LỊCH VIỆT NAM"
+                                               FontSize="11.2"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGoldBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <Border x:Name="DndStatusBadge"
+                                            IsVisible="False"
+                                            Background="{DynamicResource AccentSoftBrush}"
+                                            CornerRadius="6"
+                                            Padding="5,1"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="Im lặng" FontSize="8.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <Button x:Name="LookupHeaderButton" Classes="iconBtn" ToolTip.Tip="Tra cứu đổi ngày Âm ↔ Dương" Click="OpenDateLookup_Click"/>
+                                    <Button x:Name="QuickShuffleBgButton" Classes="iconBtn" IsVisible="False" ToolTip.Tip="Đổi nhanh hình nền Việt Nam" Click="QuickShuffleBg_Click"/>
+                                    <Button x:Name="LockButton" Classes="iconBtn" ToolTip.Tip="Khóa / Mở khóa vị trí kéo thả" Click="LockButton_Click"/>
+                                    <Button x:Name="ToggleMonthCardButton" Classes="iconBtn" ToolTip.Tip="Thu gọn / Mở rộng lịch tháng" Click="ToggleMonthCard_Click"/>
+                                    <Button x:Name="SettingsButton" Classes="iconBtn" ToolTip.Tip="Cài đặt lịch, khung viền &amp; thời tiết" Click="SettingsButton_Click"/>
+                                    <Button x:Name="HideButton" Classes="iconBtn" ToolTip.Tip="Ẩn xuống khay hệ thống" Click="HideButton_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- 5-Row Adaptive Body Grid (Single column on Vertical/Octagon, 2-Column Top on Horizontal Wide) -->
+                        <Grid x:Name="MainBodyGrid" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,0">
+
+                            <!-- CARD 1: HERO DƯƠNG LỊCH | ÂM LỊCH + FESTIVE BANNER -->
+                            <Border x:Name="HeroSectionCard"
+                                    Grid.Row="0" Grid.Column="0"
+                                    Background="{DynamicResource SubCardBgBrush}"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14"
+                                    Margin="10,2,10,7"
+                                    Padding="6,10,6,10">
+                                <Grid>
+                                    <Border x:Name="FestiveHeroBg"
+                                            IsVisible="False"
+                                            Margin="-6,-10,-6,-10"
+                                            CornerRadius="13"
+                                            IsHitTestVisible="False"/>
+
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Grid>
+                                            <Border x:Name="LunarQualityPill"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top"
+                                                    Background="{DynamicResource AccentSoftBrush}"
+                                                    CornerRadius="6"
+                                                    Padding="5,1"
+                                                    Margin="0,-5,0,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="3.5" VerticalAlignment="Center">
+                                                    <Ellipse x:Name="LunarQualityDot" Width="4.5" Height="4.5" Fill="{DynamicResource HoangDaoBrush}"/>
+                                                    <TextBlock x:Name="LunarQualityPillText" Text="Hoàng đạo" FontSize="8.3" FontWeight="Bold" Foreground="{DynamicResource HoangDaoBrush}"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Grid ColumnDefinitions="Auto,*,1,*,Auto">
+                                                <Button x:Name="PrevDayButton" Grid.Column="0" Classes="iconBtn" Width="22" Height="22" ToolTip.Tip="Ngày hôm trước" Click="PrevDay_Click"/>
+
+                                                <!-- LEFT: DƯƠNG LỊCH -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0">
+                                                    <TextBlock Text="DƯƠNG LỊCH" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                                    <TextBlock x:Name="HeroSolarDayText" Text="22" FontSize="44" FontWeight="Bold" Foreground="{DynamicResource BigSolarNumBrush}" HorizontalAlignment="Center" Margin="0,1"/>
+                                                    <TextBlock x:Name="HeroSolarMonthYearText" Text="Tháng 12 năm 2026" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                                    <TextBlock x:Name="HeroSolarSubText" Text="Thứ Ba" FontSize="9.6" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                </StackPanel>
+
+                                                <Border Grid.Column="2" Background="{DynamicResource GridLineBrush}" Margin="0,8"/>
+
+                                                <!-- RIGHT: ÂM LỊCH -->
+                                                <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="2,0">
+                                                    <TextBlock Text="ÂM LỊCH" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                                    <TextBlock x:Name="HeroLunarDayText" Text="14" FontSize="44" FontWeight="Bold" Foreground="{DynamicResource BigLunarNumBrush}" HorizontalAlignment="Center" Margin="0,1"/>
+                                                    <TextBlock x:Name="HeroLunarMonthYearText" Text="Tháng 11 năm Bính Ngọ" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                                    <TextBlock x:Name="HeroLunarCanChiText" Text="Ngày Canh Ngọ - Tháng Canh Tý" FontSize="9.6" FontWeight="SemiBold" Foreground="{DynamicResource SundayBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                </StackPanel>
+
+                                                <Button x:Name="NextDayButton" Grid.Column="4" Classes="iconBtn" Width="22" Height="22" ToolTip.Tip="Ngày hôm sau" Click="NextDay_Click"/>
+                                            </Grid>
+                                        </Grid>
+
+                                        <!-- Holiday / Tết Banner (inside Hero on Vertical/Octagon) -->
+                                        <Border x:Name="FestiveHeroBanner"
+                                                IsVisible="False"
+                                                CornerRadius="9"
+                                                BorderThickness="1"
+                                                Padding="8,5.5"
+                                                Margin="4,8,4,0">
+                                            <StackPanel Spacing="2">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <Path x:Name="FestiveEmblemLeft" Grid.Column="0" Width="10" Height="10" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="FestiveBannerTitleText" Grid.Column="1" FontSize="9.5" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                    <Path x:Name="FestiveEmblemRight" Grid.Column="2" Width="10" Height="10" Stretch="Uniform" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                                </Grid>
+                                                <TextBlock x:Name="FestiveBannerGreetingText" FontSize="9.1" FontWeight="SemiBold" Foreground="#FFFFFBEB" TextAlignment="Center" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- DETACHED FULL-WIDTH HOLIDAY BANNER (Horizontal Wide Shape) -->
+                            <Border x:Name="WideFestiveBanner"
+                                    Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                    IsVisible="False"
+                                    CornerRadius="11"
+                                    BorderThickness="1.2"
+                                    Padding="12,6.5"
+                                    Margin="10,0,10,7">
+                                <StackPanel Spacing="2">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Path x:Name="WideFestiveEmblemLeft" Grid.Column="0" Width="11" Height="11" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="WideFestiveTitleText" Grid.Column="1" FontSize="10.2" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        <Path x:Name="WideFestiveEmblemRight" Grid.Column="2" Width="11" Height="11" Stretch="Uniform" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <TextBlock x:Name="WideFestiveGreetingText" FontSize="9.5" FontWeight="SemiBold" Foreground="#FFFFFBEB" TextAlignment="Center" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- CARD 2A: HOÀNG ĐẠO / MỆNH NGÀY / TUỔI XUNG -->
+                            <Border x:Name="VanNienInfoStrip"
+                                    Grid.Row="2" Grid.Column="0"
+                                    Background="{DynamicResource SubCardBgBrush}"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14"
+                                    Margin="10,0,10,7"
+                                    Padding="12,8">
+                                <StackPanel Spacing="2.5" VerticalAlignment="Center">
+                                    <TextBlock x:Name="DayElementText" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="AuspiciousHoursText" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ClashingAgesText" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- CARD 2B: UNIFIED CLOCK + WEATHER + 5-DAY FORECAST -->
+                            <Border x:Name="ClockWeatherCard"
+                                    Grid.Row="2" Grid.Column="0"
+                                    IsVisible="False"
+                                    Background="{DynamicResource SubCardBgBrush}"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14"
+                                    Margin="10,0,10,7">
+                                <StackPanel VerticalAlignment="Center">
+                                    <Grid Margin="12,9,11,9" ColumnDefinitions="Auto,11,*,Auto">
+                                        <TextBlock x:Name="LiveClockTimeText" Text="08:00" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock x:Name="LiveClockDateLineText" FontSize="11.3" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock x:Name="LiveClockSubLineText" FontSize="9.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="3" Content="Hôm nay" Classes="pillBtn" VerticalAlignment="Center" Click="TodayButton_Click"/>
+                                    </Grid>
+
+                                    <Border x:Name="ClockWeatherDivider" IsVisible="False" Height="1" Margin="12,0" Background="{DynamicResource GridLineBrush}"/>
+
+                                    <StackPanel x:Name="WeatherSection" IsVisible="False">
+                                        <Grid Margin="11,8,9,8" ColumnDefinitions="Auto,10,*,Auto">
+                                            <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                                                <ContentControl x:Name="WeatherIconHost" Width="30" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="WeatherTempText" Text="--°C" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="WeatherDescText" Text="Đang tải..." FontSize="10.8" FontWeight="SemiBold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
+                                                    <Border Background="{DynamicResource HeaderBgBrush}" CornerRadius="6" Padding="5,1" VerticalAlignment="Center">
+                                                        <TextBlock x:Name="WeatherRangeText" Text="↓--° ↑--°" FontSize="9.4" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock x:Name="WeatherLocationText" Text="Đang xác định vị trí..." FontSize="10.2" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="WeatherDetailsText" Text="Độ ẩm --% · Gió -- km/h" FontSize="9.4" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                                                <Button x:Name="WeatherForecastToggleBtn" Classes="pillBtn" Padding="5,2" FontSize="9" Content="5N" ToolTip.Tip="Xem dự báo thời tiết 5 ngày &amp; xác suất mưa" Click="ToggleForecast_Click"/>
+                                                <Button x:Name="WeatherLocateButton" Classes="iconBtn" Width="24" Height="24" ToolTip.Tip="Định vị vị trí hiện tại" Click="DetectCurrentLocation_Click"/>
+                                                <Button x:Name="WeatherRefreshButton" Classes="iconBtn" Width="24" Height="24" ToolTip.Tip="Làm mới thời tiết" Click="RefreshWeather_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- Collapsible 5-Day Forecast Strip -->
+                                        <Border x:Name="WeatherForecastBorder"
+                                                IsVisible="False"
+                                                BorderBrush="{DynamicResource GridLineBrush}"
+                                                BorderThickness="0,1,0,0"
+                                                Padding="8,6,8,7">
+                                            <UniformGrid x:Name="WeatherForecastGrid" Columns="5"/>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- CARD 3: EXPANDABLE MONTHLY CALENDAR -->
+                            <Border x:Name="MonthlyCalendarCard"
+                                    Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                                    Background="{DynamicResource SubCardBgBrush}"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14"
+                                    Margin="10,0,10,7"
+                                    PointerWheelChanged="CalendarGrid_PointerWheelChanged">
+                                <StackPanel>
+                                    <Border Background="{DynamicResource HeaderBgBrush}" CornerRadius="13,13,0,0" Padding="9,6">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                <Button x:Name="PrevMonthButton" Classes="iconBtn" Width="22" Height="22" Click="PrevMonth_Click"/>
+                                                <TextBlock x:Name="CalendarMonthTitle" Text="THÁNG 12 - 2026" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
+                                                <Button x:Name="NextMonthButton" Classes="iconBtn" Width="22" Height="22" Click="NextMonth_Click"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                <ComboBox x:Name="MonthSelectCombo" Width="68" FontSize="10" Padding="4,2"/>
+                                                <ComboBox x:Name="YearSelectCombo" Width="64" FontSize="10" Padding="4,2"/>
+                                                <Button Content="Xem" Classes="pillBtn" Padding="7,2" FontSize="10" Click="JumpToSelectedMonthYear_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="0,1,0,1" Padding="0,5">
+                                        <UniformGrid Columns="7">
+                                            <TextBlock Text="T2" HorizontalAlignment="Center" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="T3" HorizontalAlignment="Center" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="T4" HorizontalAlignment="Center" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="T5" HorizontalAlignment="Center" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="T6" HorizontalAlignment="Center" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="T7" HorizontalAlignment="Center" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="CN" HorizontalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource SundayBrush}"/>
+                                        </UniformGrid>
+                                    </Border>
+
+                                    <UniformGrid x:Name="CalendarDaysGrid" Columns="7"/>
+
+                                    <Border Padding="10,5,9,6" CornerRadius="0,0,13,13">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="3">
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource HoangDaoBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Hoàng đạo" FontSize="9.2" Foreground="{DynamicResource TextMutedBrush}"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="3">
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource HacDaoBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Hắc đạo" FontSize="9.2" Foreground="{DynamicResource TextMutedBrush}"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="3">
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource ReminderBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Nhắc việc" FontSize="9.2" Foreground="{DynamicResource TextMutedBrush}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="Hôm nay" Classes="pillBtn" Padding="7,1.5" FontSize="9.5" Click="TodayButton_Click"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- CARD 4: REMINDERS -->
+                            <Border x:Name="RemindersSection"
+                                    Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                    Background="{DynamicResource SubCardBgBrush}"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14"
+                                    Margin="10,0,10,10"
+                                    Padding="12,8,10,8">
+                                <StackPanel>
+                                    <Grid x:Name="RemindersHeaderGrid" Margin="0,0,0,6" ColumnDefinitions="*,Auto">
+                                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                            <ContentControl x:Name="RemindersBellIcon" Width="13" Height="13" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="RemindersHeaderText" Text="NHẮC VIỆC" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
+                                            <Border x:Name="ReminderCountBadge" IsVisible="False" Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="6,1" VerticalAlignment="Center">
+                                                <TextBlock x:Name="ReminderCountText" Text="0" FontSize="9.2" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <Button Content="+ Thêm" Classes="pillBtn" Padding="9,2" FontSize="10.2" Click="ToggleAddReminder_Click"/>
+                                            <Button x:Name="ToggleRemindersButton" Classes="iconBtn" Width="22" Height="22" Click="ToggleReminders_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel x:Name="RemindersBodyPanel" Spacing="5">
+                                        <!-- Inline Quick-Add / Edit Form (Separate Hour : Minute Pickers, Default 07:00) -->
+                                        <Border x:Name="AddReminderForm"
+                                                IsVisible="False"
+                                                Background="{DynamicResource WidgetCardBrush}"
+                                                BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="10"
+                                                Padding="9,8">
+                                            <StackPanel Spacing="5">
+                                                <TextBox x:Name="ReminderTitleBox"
+                                                         Classes="cleanInput"
+                                                         Watermark="Nội dung nhắc việc..."
+                                                         FontSize="11"
+                                                         MaxLength="120"
+                                                         KeyDown="ReminderInput_KeyDown"/>
+                                                <Grid ColumnDefinitions="Auto,6,64,Auto,64,*">
+                                                    <TextBlock Text="Giờ nhắc:" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                                    <ComboBox x:Name="ReminderHourCombo" Grid.Column="2" FontSize="10.4" Padding="5,2" HorizontalAlignment="Stretch" ToolTip.Tip="Chọn giờ nhắc (ưu tiên 07 giờ)"/>
+                                                    <TextBlock Grid.Column="3" Text=":" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="4,0" VerticalAlignment="Center"/>
+                                                    <ComboBox x:Name="ReminderMinuteCombo" Grid.Column="4" FontSize="10.4" Padding="5,2" HorizontalAlignment="Stretch" ToolTip.Tip="Chọn phút nhắc"/>
+                                                    <TextBlock x:Name="ReminderTimeHintText" Grid.Column="5" Text="Ưu tiên 07:00" FontSize="9.2" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                </Grid>
+                                                <TextBlock x:Name="ReminderErrorText"
+                                                           IsVisible="False"
+                                                           FontSize="9.8"
+                                                           Foreground="{DynamicResource SundayBrush}"
+                                                           TextWrapping="Wrap"/>
+                                                <UniformGrid Columns="2">
+                                                    <Button x:Name="RemSolarBtn" Content="Dương lịch" Classes="pillBtn" Margin="0,0,3,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="RemSolarBtn_Click"/>
+                                                    <Button x:Name="RemLunarBtn" Content="Âm lịch" Classes="pillBtn" Margin="3,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="RemLunarBtn_Click"/>
+                                                </UniformGrid>
+                                                <UniformGrid Columns="3">
+                                                    <Button x:Name="RecNoneBtn" Content="Một lần" Classes="pillBtn" FontSize="9.8" Margin="0,0,2,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="RecNoneBtn_Click"/>
+                                                    <Button x:Name="RecMonthlyBtn" Content="Hằng tháng" Classes="pillBtn" FontSize="9.8" Margin="2,0,2,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="RecMonthlyBtn_Click"/>
+                                                    <Button x:Name="RecYearlyBtn" Content="Hằng năm" Classes="pillBtn" FontSize="9.8" Margin="2,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="RecYearlyBtn_Click"/>
+                                                </UniformGrid>
+                                                <Grid ColumnDefinitions="*,Auto,5,Auto">
+                                                    <TextBlock x:Name="ReminderPreviewText" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    <Button Grid.Column="1" Content="Hủy" Classes="pillBtn" Click="CancelAddReminder_Click"/>
+                                                    <Button x:Name="SaveReminderBtn" Grid.Column="3" Content="Lưu" Classes="pillBtn" Background="{DynamicResource TodayBgBrush}" Foreground="{DynamicResource TodayTextBrush}" Click="SaveReminder_Click"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <TextBlock x:Name="EmptyRemindersText"
+                                                   Text="Chưa có nhắc việc — bấm &quot;+ Thêm&quot; để tạo lịch nhắc"
+                                                   FontSize="10.4"
+                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+
+                                        <ScrollViewer x:Name="RemindersScrollViewer" IsVisible="False" VerticalScrollBarVisibility="Disabled">
+                                            <StackPanel x:Name="RemindersListPanel" Spacing="4"/>
+                                        </ScrollViewer>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- ========================================================= -->
+                    <!-- CIRCULAR MEDALLION VIEW (360×360, ROMAN CLOCK + REMINDER) -->
+                    <!-- ========================================================= -->
+                    <Grid x:Name="CircularMedallionView"
+                          IsVisible="False"
+                          Width="360"
+                          Height="360">
+                        <!-- Translucent Analog Clock (Roman Numerals + Minute-precision Hour & Minute Hands) -->
+                        <Canvas x:Name="CircleClockCanvas"
+                                Width="360"
+                                Height="360"
+                                IsHitTestVisible="False"/>
+
+                        <!-- Main Calendar Face inside Circle (No Logo / Title text on top!) -->
+                        <Grid x:Name="CircleMainContent" Margin="28,36,28,32">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Compact Top Action Bar (Icons Only) -->
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <Button x:Name="CircleLookupBtn" Classes="iconBtn" Width="24" Height="24" ToolTip.Tip="Tra cứu Âm ↔ Dương" Click="OpenDateLookup_Click"/>
+                                <Button x:Name="CircleRemBtn" Classes="iconBtn" Width="24" Height="24" ToolTip.Tip="Xem &amp; thêm nhắc việc" Click="CircleToggleReminderOverlay_Click"/>
+                                <Button x:Name="CircleLockBtn" Classes="iconBtn" Width="24" Height="24" ToolTip.Tip="Khóa / Mở khóa vị trí" Click="LockButton_Click"/>
+                                <Button x:Name="CircleSettingsBtn" Classes="iconBtn" Width="24" Height="24" ToolTip.Tip="Cài đặt" Click="SettingsButton_Click"/>
+                                <Button x:Name="CircleHideBtn" Classes="iconBtn" Width="24" Height="24" ToolTip.Tip="Ẩn xuống khay" Click="HideButton_Click"/>
+                            </StackPanel>
+
+                            <!-- Solar Term / Holiday / Quality Pill -->
+                            <Border x:Name="CircleStatusPill"
+                                    Grid.Row="1"
+                                    HorizontalAlignment="Center"
+                                    Background="{DynamicResource AccentSoftBrush}"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="10,2.5"
+                                    Margin="0,5,0,4">
+                                <TextBlock x:Name="CircleStatusText"
+                                           Text="Ngày Hoàng đạo"
+                                           FontSize="9.6"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentGoldBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="240"/>
+                            </Border>
+
+                            <!-- Center Solar | Lunar Day Numbers -->
+                            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,1,*,Auto" VerticalAlignment="Center">
+                                <Button x:Name="CirclePrevDayBtn" Grid.Column="0" Classes="iconBtn" Width="22" Height="22" ToolTip.Tip="Ngày trước" Click="PrevDay_Click"/>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0">
+                                    <TextBlock Text="DƯƠNG LỊCH" FontSize="8.8" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="CircleSolarDayText" Text="22" FontSize="44" FontWeight="Bold" Foreground="{DynamicResource BigSolarNumBrush}" HorizontalAlignment="Center" Margin="0,-2"/>
+                                    <TextBlock x:Name="CircleSolarMonthText" Text="Thg 12 · 2026" FontSize="9.8" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="CircleSolarSubText" Text="Thứ Ba" FontSize="9.2" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/>
+                                </StackPanel>
+
+                                <Border Grid.Column="2" Background="{DynamicResource GridLineBrush}" Margin="0,12"/>
+
+                                <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="2,0">
+                                    <TextBlock Text="ÂM LỊCH" FontSize="8.8" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="CircleLunarDayText" Text="14" FontSize="44" FontWeight="Bold" Foreground="{DynamicResource BigLunarNumBrush}" HorizontalAlignment="Center" Margin="0,-2"/>
+                                    <TextBlock x:Name="CircleLunarMonthText" Text="Thg 11 Bính Ngọ" FontSize="9.8" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="CircleLunarCanChiText" Text="Ngày Canh Ngọ" FontSize="9.2" FontWeight="SemiBold" Foreground="{DynamicResource SundayBrush}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+
+                                <Button x:Name="CircleNextDayBtn" Grid.Column="4" Classes="iconBtn" Width="22" Height="22" ToolTip.Tip="Ngày sau" Click="NextDay_Click"/>
+                            </Grid>
+
+                            <!-- Clock + Weather Compact Capsule -->
+                            <Border Grid.Row="3"
+                                    HorizontalAlignment="Center"
+                                    Background="{DynamicResource SubCardBgBrush}"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="10,4"
+                                    Margin="0,4,0,4">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBlock x:Name="CircleClockText" Text="08:00" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
+                                    <Border x:Name="CircleWeatherDivider" Width="1" Height="16" Background="{DynamicResource GridLineBrush}"/>
+                                    <StackPanel x:Name="CircleWeatherCapsule" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                        <ContentControl x:Name="CircleWeatherIconHost" Width="20" Height="20" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="CircleWeatherText" Text="--°C" FontSize="10.2" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" MaxWidth="136" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <Button x:Name="CircleTodayBtn" IsVisible="False" Content="Hôm nay" Classes="pillBtn" Padding="7,1.5" FontSize="9.4" Click="TodayButton_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Bottom Hour Can Chi + Reminder Trigger Pill -->
+                            <Button Grid.Row="4"
+                                    HorizontalAlignment="Center"
+                                    Classes="pillBtn"
+                                    Padding="10,2.5"
+                                    FontSize="9.4"
+                                    ToolTip.Tip="Bấm để mở lịch nhắc việc trong hình tròn"
+                                    Click="CircleToggleReminderOverlay_Click">
+                                <TextBlock x:Name="CircleBottomSummaryText" Text="Giờ Quý Mùi · Nhắc việc"/>
+                            </Button>
+                        </Grid>
+
+                        <!-- In-Circle Quick Reminder & Mini Month Date-Picker Overlay (keeps Roman Clock visible & fits 100% inside circle!) -->
+                        <Grid x:Name="CircleReminderOverlay"
+                              IsVisible="False"
+                              Margin="36,42,36,36"
+                              RowDefinitions="Auto,Auto,Auto,*">
+                            <!-- Top Navigation (Centered narrow pill so ← and ✕ never clip against circle rim!) -->
+                            <StackPanel Grid.Row="0"
+                                        Orientation="Horizontal"
+                                        Spacing="2"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,0,6">
+                                <Button x:Name="CircleRemBackBtn" Classes="iconBtn" Width="22" Height="22" ToolTip.Tip="Quay lại lịch" Click="CircleCloseReminderOverlay_Click"/>
+                                <Button x:Name="CircleRemPrevDayBtn" Classes="iconBtn" Width="20" Height="20" Click="PrevDay_Click"/>
+                                <Button x:Name="CircleDatePickerToggleBtn" Classes="pillBtn" Padding="7,2" FontSize="9.6" ToolTip.Tip="Mở lịch nhỏ chọn ngày" Click="CircleToggleMiniCal_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                        <ContentControl x:Name="CircleDateCalIcon" Width="11" Height="11" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="CircleRemDateLabel" Text="22/12/2026" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="CircleRemNextDayBtn" Classes="iconBtn" Width="20" Height="20" Click="NextDay_Click"/>
+                                <Button x:Name="CircleRemCloseBtn" Classes="iconBtn" Width="22" Height="22" ToolTip.Tip="Đóng" Click="CircleCloseReminderOverlay_Click"/>
+                            </StackPanel>
+
+                            <!-- Collapsible Mini Month Calendar Date-Picker right inside Circle -->
+                            <Border x:Name="CircleMiniCalendarPanel"
+                                    Grid.Row="1"
+                                    IsVisible="False"
+                                    Margin="14,0,14,5"
+                                    Background="{DynamicResource SubCardBgBrush}"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="5,4">
+                                <StackPanel Spacing="2.5">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Button x:Name="CircleMiniPrevBtn" Classes="iconBtn" Width="20" Height="20" Click="CircleMiniPrevMonth_Click"/>
+                                        <TextBlock x:Name="CircleMiniMonthTitle" Grid.Column="1" Text="Thg 12/2026" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Button x:Name="CircleMiniNextBtn" Grid.Column="2" Classes="iconBtn" Width="20" Height="20" Click="CircleMiniNextMonth_Click"/>
+                                    </Grid>
+                                    <UniformGrid Columns="7">
+                                        <TextBlock Text="T2" HorizontalAlignment="Center" FontSize="8" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock Text="T3" HorizontalAlignment="Center" FontSize="8" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock Text="T4" HorizontalAlignment="Center" FontSize="8" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock Text="T5" HorizontalAlignment="Center" FontSize="8" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock Text="T6" HorizontalAlignment="Center" FontSize="8" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock Text="T7" HorizontalAlignment="Center" FontSize="8" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="CN" HorizontalAlignment="Center" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource SundayBrush}"/>
+                                    </UniformGrid>
+                                    <UniformGrid x:Name="CircleMiniDaysGrid" Columns="7"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Compact Add / Edit Form inside Circle (Translucent card preserves Roman Clock visibility) -->
+                            <Border Grid.Row="2"
+                                    Margin="8,0,8,5"
+                                    Background="{DynamicResource SubCardBgBrush}"
+                                    Opacity="0.93"
+                                    BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="11"
+                                    Padding="7,6">
+                                <StackPanel Spacing="4.5">
+                                    <TextBox x:Name="CircleRemTitleBox"
+                                             Classes="cleanInput"
+                                             Watermark="Nhập nội dung nhắc việc..."
+                                             FontSize="10.2"
+                                             MaxLength="120"
+                                             KeyDown="CircleRemInput_KeyDown"/>
+                                    <Grid ColumnDefinitions="54,Auto,54,3,Auto,3,Auto,*,Auto">
+                                        <ComboBox x:Name="CircleHourCombo" Grid.Column="0" FontSize="9.4" Padding="3,1.5" HorizontalAlignment="Stretch"/>
+                                        <TextBlock Grid.Column="1" Text=":" FontSize="10" FontWeight="Bold" Margin="2,0" VerticalAlignment="Center"/>
+                                        <ComboBox x:Name="CircleMinuteCombo" Grid.Column="2" FontSize="9.4" Padding="3,1.5" HorizontalAlignment="Stretch"/>
+                                        <Button x:Name="CircleCalTypeBtn" Grid.Column="4" Content="Dương" Classes="pillBtn" Padding="5,2" FontSize="9" Click="CircleToggleCalType_Click"/>
+                                        <Button x:Name="CircleRecTypeBtn" Grid.Column="6" Content="1 lần" Classes="pillBtn" Padding="5,2" FontSize="9" Click="CircleCycleRecurrence_Click"/>
+                                        <Button x:Name="CircleSaveRemBtn" Grid.Column="8" Content="+ Lưu" Classes="pillBtn" Padding="7,2" FontSize="9.2" Background="{DynamicResource TodayBgBrush}" Foreground="{DynamicResource TodayTextBrush}" Click="CircleSaveReminder_Click"/>
+                                    </Grid>
+                                    <TextBlock x:Name="CircleRemErrorText" IsVisible="False" FontSize="9" Foreground="{DynamicResource SundayBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Reminders List inside Circle (Inset slightly at bottom to respect circular curve) -->
+                            <ScrollViewer Grid.Row="3" Margin="20,0,20,4" VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="CircleRemindersListPanel" Spacing="4"/>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Frame Ornaments Overlay (Always on top of background/content, click-through) -->
+                    <ContentControl x:Name="ClassicFrameHost"
+                                    IsVisible="False"
+                                    IsHitTestVisible="False"
+                                    HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Stretch"/>
+                </Grid>
+            </Border>
+        </LayoutTransformControl>
+    </Grid>
+</Window>

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Âm Lịch Việt Nam
+GenericName=Lịch Âm Dương Desktop
+Comment=Lịch Âm Dương, Thời tiết 5 ngày, 15 khung viền & Nhắc việc Việt Nam
+Exec=amlich-vietnam
+Icon=${SNAP}/meta/gui/amlich-vietnam.png
+Terminal=false
+Categories=Utility;Calendar;
+StartupWMClass=AmLichUbuntu

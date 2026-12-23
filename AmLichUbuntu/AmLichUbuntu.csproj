@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AmLichUbuntu</AssemblyName>
+    <RootNamespace>AmLichUbuntu</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+    <Version>2.4.0</Version>
+    <Product>Âm Lịch Desktop (Ubuntu)</Product>
+    <Authors>hophuonglam@outlook.com</Authors>
+    <Description>Phần mềm Âm Lịch Việt Nam đặt trên màn hình Desktop cho Ubuntu Linux</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.5" />
+  </ItemGroup>
+
+  <!-- Reuse 100% of our battle-tested Vietnamese Lunar Calendar, Holiday, Reminder & Weather engines -->
+  <ItemGroup>
+    <Compile Include="..\AmLichDesktop\Models\LunarDate.cs" Link="Shared\Models\LunarDate.cs" />
+    <Compile Include="..\AmLichDesktop\Models\ReminderItem.cs" Link="Shared\Models\ReminderItem.cs" />
+    <Compile Include="..\AmLichDesktop\Models\WeatherInfo.cs" Link="Shared\Models\WeatherInfo.cs" />
+    <Compile Include="..\AmLichDesktop\Models\AppSettings.cs" Link="Shared\Models\AppSettings.cs" />
+    <Compile Include="..\AmLichDesktop\Models\CalendarDayItem.cs" Link="Shared\Models\CalendarDayItem.cs" />
+    <Compile Include="..\AmLichDesktop\Services\LunarCalendarEngine.cs" Link="Shared\Services\LunarCalendarEngine.cs" />
+    <Compile Include="..\AmLichDesktop\Services\HolidayService.cs" Link="Shared\Services\HolidayService.cs" />
+    <Compile Include="..\AmLichDesktop\Services\ReminderService.cs" Link="Shared\Services\ReminderService.cs" />
+    <Compile Include="..\AmLichDesktop\Services\WeatherService.cs" Link="Shared\Services\WeatherService.cs" />
+    <Compile Include="..\AmLichDesktop\Services\CloudSyncHelper.cs" Link="Shared\Services\CloudSyncHelper.cs" />
+  </ItemGroup>
+
+  <!-- Embed app logo and all 30 Vietnamese heritage backgrounds -->
+  <ItemGroup>
+    <AvaloniaResource Include="..\AmLichDesktop\Assets\app-logo.png" Link="Assets\app-logo.png" />
+    <AvaloniaResource Include="..\AmLichDesktop\Assets\Backgrounds\bg_*.jpg" Link="Assets\Backgrounds\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

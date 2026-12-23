@@ -1,0 +1,200 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AmLichUbuntu.DateLookupWindow"
+        Title="Tra cứu Âm ↔ Dương · Âm Lịch Việt Nam"
+        Icon="avares://AmLichUbuntu/Assets/app-logo.png"
+        Width="448"
+        SizeToContent="Height"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <Style Selector="Button.lookupBtn">
+            <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource WidgetBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,4.5"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.lookupBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        </Style>
+    </Window.Styles>
+
+    <Border Margin="10"
+            Background="{DynamicResource WidgetBgBrush}"
+            BorderBrush="{DynamicResource WidgetBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            BoxShadow="0 8 24 0 #66000000">
+        <StackPanel>
+            <!-- Draggable Header -->
+            <Border Background="{DynamicResource HeaderBgBrush}"
+                    CornerRadius="15,15,0,0"
+                    Padding="14,9,10,9"
+                    PointerPressed="TitleBar_PointerPressed">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Viewbox Width="13.5" Height="13.5" VerticalAlignment="Center">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M 10.5,4 A 6.5,6.5 0 1 0 10.5,17 A 6.5,6.5 0 1 0 10.5,4 Z M 15.5,15.5 L 20.5,20.5"
+                                      Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="2.1" StrokeLineCap="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="TRA CỨU ĐỔI NGÀY ÂM ↔ DƯƠNG"
+                                   FontSize="11.5"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentGoldBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Width="26" Height="26" Padding="0" Background="Transparent" BorderThickness="0" Click="Close_Click">
+                        <Viewbox Width="13" Height="13">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M 6.5,6.5 L 17.5,17.5 M 17.5,6.5 L 6.5,17.5"
+                                      Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="2.1" StrokeLineCap="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <StackPanel Margin="12,10,12,12" Spacing="8">
+                <!-- Countdown Banner: Tết Nguyên Đán & Rằm sắp tới -->
+                <Border Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="{DynamicResource AccentGoldBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,7">
+                    <Grid ColumnDefinitions="*,1,Auto">
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1.5">
+                            <TextBlock x:Name="TetCountdownText"
+                                       Text="Đang tính Tết Nguyên Đán..."
+                                       FontSize="10.6"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentGoldBrush}"
+                                       TextWrapping="Wrap"/>
+                            <TextBlock x:Name="TetDateSubText"
+                                       FontSize="9.6"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="{DynamicResource GridLineBrush}" Margin="10,2"/>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="1.5">
+                            <TextBlock x:Name="FullMoonCountdownText"
+                                       FontSize="10.2"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       HorizontalAlignment="Right"/>
+                            <TextBlock x:Name="FullMoonSubText"
+                                       FontSize="9.4"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       HorizontalAlignment="Right"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Mode Switcher -->
+                <UniformGrid Columns="2">
+                    <Button x:Name="TabLunarToSolarBtn"
+                            Content="Đổi Âm lịch → Dương lịch"
+                            Margin="0,0,3,0"
+                            HorizontalAlignment="Stretch"
+                            Classes="lookupBtn"
+                            Click="TabLunarToSolar_Click"/>
+                    <Button x:Name="TabSolarToLunarBtn"
+                            Content="Đổi Dương lịch → Âm lịch"
+                            Margin="3,0,0,0"
+                            HorizontalAlignment="Stretch"
+                            Classes="lookupBtn"
+                            Click="TabSolarToLunar_Click"/>
+                </UniformGrid>
+
+                <!-- Input Card -->
+                <Border Background="{DynamicResource WidgetCardBrush}"
+                        BorderBrush="{DynamicResource GridLineBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,8">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="InputPromptLabel"
+                                   Text="Chọn ngày Âm lịch cần tra cứu:"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Grid ColumnDefinitions="*,6,*,6,*,6,Auto">
+                            <ComboBox x:Name="DayCombo" Grid.Column="0" HorizontalAlignment="Stretch" FontSize="10.6" Padding="6,3" SelectionChanged="DateInput_Changed"/>
+                            <ComboBox x:Name="MonthCombo" Grid.Column="2" HorizontalAlignment="Stretch" FontSize="10.6" Padding="6,3" SelectionChanged="DateInput_Changed"/>
+                            <ComboBox x:Name="YearCombo" Grid.Column="4" HorizontalAlignment="Stretch" FontSize="10.6" Padding="6,3" SelectionChanged="DateInput_Changed"/>
+                            <Button Grid.Column="6"
+                                    Content="Tra cứu"
+                                    Classes="lookupBtn"
+                                    Background="{DynamicResource AccentSoftBrush}"
+                                    BorderBrush="{DynamicResource AccentGoldBrush}"
+                                    Padding="11,4"
+                                    Click="LookupNow_Click"/>
+                        </Grid>
+                        <CheckBox x:Name="LeapMonthCheck"
+                                  Content="Tháng nhuận (chỉ tích khi năm đó có tháng nhuận)"
+                                  FontSize="9.8"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  IsCheckedChanged="LeapCheck_Changed"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Result Card -->
+                <Border Background="{DynamicResource WidgetCardBrush}"
+                        BorderBrush="{DynamicResource SubCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12,9">
+                    <StackPanel Spacing="3">
+                        <TextBlock x:Name="ResultMainText"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentGoldBrush}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ResultSubText"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ResultDetailText"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ResultHoursText"
+                                   FontSize="9.8"
+                                   Foreground="{DynamicResource HoangDaoBrush}"
+                                   TextWrapping="Wrap"/>
+
+                        <Grid Margin="0,7,0,0" ColumnDefinitions="Auto,*,Auto">
+                            <Button Grid.Column="0"
+                                    Content="Về hôm nay"
+                                    Classes="lookupBtn"
+                                    Padding="10,4"
+                                    FontSize="10"
+                                    Click="ResetToday_Click"/>
+                            <Button x:Name="JumpToCalendarBtn"
+                                    Grid.Column="2"
+                                    Content="Xem ngày này trên lịch"
+                                    Classes="lookupBtn"
+                                    Background="{DynamicResource TodayBgBrush}"
+                                    Foreground="{DynamicResource TodayTextBrush}"
+                                    BorderBrush="{DynamicResource AccentGoldBrush}"
+                                    Padding="14,4.5"
+                                    Click="JumpToCalendar_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

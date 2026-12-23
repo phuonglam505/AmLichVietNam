@@ -1,0 +1,21 @@
+<Window x:Class="AmLichDesktop.DesktopCelebrationOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hiệu ứng Lễ Tết · Âm Lịch Việt Nam"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        IsHitTestVisible="False"
+        ResizeMode="NoResize">
+    <Grid IsHitTestVisible="False">
+        <!-- Cinematic Night-Sky Dimming Backdrop (dims smoothly at start, brightens smoothly back up at end!) -->
+        <Rectangle x:Name="ScreenDimLayer"
+                   Fill="#FF050814"
+                   Opacity="0"
+                   IsHitTestVisible="False"/>
+        <Canvas x:Name="EffectCanvas" Opacity="0" IsHitTestVisible="False" ClipToBounds="True"/>
+    </Grid>
+</Window>

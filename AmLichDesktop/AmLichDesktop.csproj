@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+    <AssemblyName>AmLichDesktop</AssemblyName>
+    <RootNamespace>AmLichDesktop</RootNamespace>
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>2.4.0</Version>
+    <Product>Âm Lịch Desktop</Product>
+    <Authors>hophuonglam@outlook.com</Authors>
+    <Company>hophuonglam@outlook.com</Company>
+    <Copyright>© hophuonglam@outlook.com</Copyright>
+    <Description>Phần mềm Âm Lịch Việt Nam đặt trên màn hình desktop, hỗ trợ kéo thả vị trí và nhắc việc</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app-logo.png" />
+    <Resource Include="Assets\app-icon.ico" />
+    <Resource Include="Assets\Backgrounds\bg_*.jpg" />
+    <Resource Include="Assets\Audio\*.mp3" />
+    <Resource Include="Assets\Audio\*.wav" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,83 @@
+name: amlich-vietnam
+base: core24
+version: '2.4.0'
+summary: Lịch Âm Dương, Thời tiết & Nhắc việc Việt Nam trên Desktop
+description: |
+  Âm Lịch Việt Nam là ứng dụng lịch bloc Âm - Dương hiện đại dành cho màn hình
+  Desktop Ubuntu với độ chính xác thiên văn Việt Nam (múi giờ UTC+7).
+
+  Tính năng nổi bật:
+  - 4 hình dáng lịch: Đứng, Bát giác, Ngang và Tròn (tích hợp đồng hồ kim La Mã).
+  - 4 chế độ hiển thị: Gọn, Hoàng đạo, Thời tiết, Đầy đủ.
+  - 7 chủ đề màu sắc, 15 kiểu khung viền cổ điển Việt Nam & 30 ảnh nền di sản.
+  - Dự báo thời tiết trực tiếp & dự báo 5 ngày kèm xác suất mưa (Open-Meteo).
+  - Công cụ tra cứu đổi ngày Âm ↔ Dương (hỗ trợ tháng nhuận), đếm ngược Tết & Rằm.
+  - Nhắc việc Âm/Dương linh hoạt, chọn giờ/phút, hoãn 5p/15p, chế độ Không làm phiền.
+  - Sao lưu & khôi phục dữ liệu 1 file JSON tương thích giữa Windows và Ubuntu.
+
+title: Âm Lịch Việt Nam
+grade: stable
+confinement: strict
+license: Proprietary
+contact: mailto:hophuonglam@outlook.com
+icon: snap/gui/amlich-vietnam.png
+
+architectures:
+  - build-on: [amd64]
+    build-for: [amd64]
+
+apps:
+  amlich-vietnam:
+    command: bin/amlich-vietnam-launch
+    desktop: usr/share/applications/amlich-vietnam.desktop
+    environment:
+      DOTNET_BUNDLE_EXTRACT_BASE_DIR: "$SNAP_USER_COMMON/.net"
+      CURL_CA_BUNDLE: "$SNAP/etc/ssl/certs/ca-certificates.crt"
+      SSL_CERT_FILE: "$SNAP/etc/ssl/certs/ca-certificates.crt"
+      FONTCONFIG_PATH: "$SNAP/etc/fonts"
+      XDG_DATA_DIRS: "$SNAP/usr/share:$XDG_DATA_DIRS"
+    plugs:
+      - desktop
+      - desktop-legacy
+      - x11
+      - wayland
+      - network
+      - opengl
+      - gsettings
+      - home
+
+parts:
+  amlich-app:
+    plugin: dump
+    source: snap/stage-bin
+    organize:
+      '*': opt/amlich-vietnam/
+    stage-packages:
+      - ca-certificates
+      - curl
+      - fonts-dejavu-core
+      - libfontconfig1
+      - libfreetype6
+      - libice6
+      - libicu74
+      - libsm6
+      - libx11-6
+      - libxcb1
+      - libxcursor1
+      - libxext6
+      - libxfixes3
+      - libxi6
+      - libxrandr2
+      - libxrender1
+    override-prime: |
+      craftctl default
+      mkdir -p "$CRAFT_PRIME/bin" "$CRAFT_PRIME/usr/share/applications"
+      cat <<'EOF' > "$CRAFT_PRIME/bin/amlich-vietnam-launch"
+      #!/bin/sh
+      export PATH="$SNAP/usr/bin:$PATH"
+      cd "$SNAP/opt/amlich-vietnam" || exit 1
+      exec "$SNAP/opt/amlich-vietnam/AmLichUbuntu" "$@"
+      EOF
+      chmod 0755 "$CRAFT_PRIME/bin/amlich-vietnam-launch"
+      chmod 0755 "$CRAFT_PRIME/opt/amlich-vietnam/AmLichUbuntu"
+      cp "$CRAFT_PROJECT_DIR/snap/gui/amlich-vietnam.desktop" "$CRAFT_PRIME/usr/share/applications/amlich-vietnam.desktop"

@@ -1,0 +1,57 @@
+name: Build Store Packages (Microsoft Store MSIX & Ubuntu Snap)
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_name:
+        description: 'Microsoft Store Package Identity Name (Partner Center)'
+        required: false
+        default: 'HoPhuongLam.AmLichVietNam'
+      publisher:
+        description: 'Microsoft Store Publisher CN=... (Partner Center)'
+        required: false
+        default: 'CN=HoPhuongLam, E=hophuonglam@outlook.com'
+      publisher_display_name:
+        description: 'Microsoft Store Publisher Display Name'
+        required: false
+        default: 'Ho Phuong Lam'
+
+jobs:
+  build-ubuntu-snap:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Install Snapcraft
+        run: sudo snap install snapcraft --classic
+      - name: Build Snap Package
+        run: |
+          chmod +x Store-Ubuntu/build-snap.sh
+          ./Store-Ubuntu/build-snap.sh
+      - name: Upload Ubuntu Snap Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-snap-store-package
+          path: Publish-Store/amlich-vietnam_*.snap
+
+  build-windows-msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Build Windows MSIX Package
+        shell: pwsh
+        run: |
+          .\Store-Windows\build-msix.ps1 `
+            -PackageName "${{ github.event.inputs.package_name || 'HoPhuongLam.AmLichVietNam' }}" `
+            -Publisher "${{ github.event.inputs.publisher || 'CN=HoPhuongLam, E=hophuonglam@outlook.com' }}" `
+            -PublisherDisplayName "${{ github.event.inputs.publisher_display_name || 'Ho Phuong Lam' }}"
+      - name: Upload Windows MSIX Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-msix-store-package
+          path: Publish-Store/AmLichVietNam-*.msix

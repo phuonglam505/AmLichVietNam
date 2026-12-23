@@ -1,0 +1,115 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AmLichUbuntu.ReminderAlertWindow"
+        Title="Nhắc việc · Âm Lịch Việt Nam"
+        Width="404"
+        SizeToContent="Height"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="Manual">
+
+    <Border Margin="10"
+            CornerRadius="16"
+            Background="#F4161D2C"
+            BorderBrush="#FFFBBF24"
+            BorderThickness="1.6"
+            Padding="14,12">
+        <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <Border Width="24" Height="24" CornerRadius="12" Background="#2CFBBF24">
+                        <Viewbox Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M 6.5,9 A 5.5,5.5 0 0 1 17.5,9 C 17.5,14 19.5,16 19.5,16 L 4.5,16 C 4.5,16 6.5,14 6.5,9 Z M 10,19.5 A 2.1,2.1 0 0 0 14,19.5 M 3.2,6.2 A 9.5,9.5 0 0 1 6,3.4 M 20.8,6.2 A 9.5,9.5 0 0 0 18,3.4"
+                                      Stroke="#FFFDE047"
+                                      StrokeThickness="2"
+                                      StrokeLineCap="Round"
+                                      StrokeJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                    <TextBlock Text="ĐẾN GIỜ NHẮC VIỆC"
+                               FontSize="12"
+                               FontWeight="Bold"
+                               Foreground="#FFFDE047"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock x:Name="AlertDateText"
+                           Grid.Column="1"
+                           FontSize="10.5"
+                           Foreground="#FFCBD5E1"
+                           VerticalAlignment="Center"/>
+            </Grid>
+
+            <Border Background="#22FFFFFF" CornerRadius="10" Padding="10,8">
+                <StackPanel x:Name="AlertItemsPanel" Spacing="5"/>
+            </Border>
+
+            <TextBlock x:Name="AlertLunarText"
+                       FontSize="10"
+                       Foreground="#FF94A3B8"/>
+
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <!-- Snooze buttons -->
+                <StackPanel x:Name="SnoozePanel" Grid.Column="0" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <Button Content="Hoãn 5p"
+                            Background="#24FFFFFF"
+                            Foreground="#FFFDE68A"
+                            BorderBrush="#55FBBF24"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="9,5"
+                            FontSize="10.5"
+                            FontWeight="SemiBold"
+                            ToolTip.Tip="Nhắc lại sau 5 phút"
+                            Click="Snooze5_Click"/>
+                    <Button Content="Hoãn 15p"
+                            Background="#24FFFFFF"
+                            Foreground="#FFFDE68A"
+                            BorderBrush="#55FBBF24"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="9,5"
+                            FontSize="10.5"
+                            FontWeight="SemiBold"
+                            ToolTip.Tip="Nhắc lại sau 15 phút"
+                            Click="Snooze15_Click"/>
+                </StackPanel>
+
+                <!-- Action buttons -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button x:Name="CompleteBtn"
+                            IsVisible="False"
+                            Background="#FF15803D"
+                            Foreground="#FFFFFFFF"
+                            CornerRadius="8"
+                            Padding="11,5"
+                            FontSize="10.8"
+                            FontWeight="SemiBold"
+                            Click="Complete_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Viewbox Width="11.5" Height="11.5">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="M 5,12.5 L 10,17.5 L 19.5,7" Stroke="#FFFFFFFF" StrokeThickness="2.4" StrokeLineCap="Round" StrokeJoin="Round"/>
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Text="Xong" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Content="Bỏ qua"
+                            Background="#FFC81E1E"
+                            Foreground="#FFFFFFFF"
+                            CornerRadius="8"
+                            Padding="14,5"
+                            FontSize="11"
+                            FontWeight="Bold"
+                            Click="Dismiss_Click"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

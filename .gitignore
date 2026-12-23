@@ -1,0 +1,34 @@
+# .NET / Visual Studio / IDE
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+*.log
+~$*
+
+# Build & Release binaries (upload these to GitHub Releases instead of git history)
+Publish/
+Publish-Standalone/
+Publish-Store/
+Publish-Ubuntu/
+Store-Windows/bin/
+Store-Assets/RawCaptures/
+snap/stage-bin/
+*.msix
+*.msixbundle
+*.msixupload
+*.deb
+*.snap
+*.exe
+
+# Private signing certificates & secrets (NEVER commit!)
+*.pfx
+*.cer
+*.key
+*.p12
+secrets.json
+settings.json
+reminders.json
