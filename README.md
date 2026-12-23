@@ -4,7 +4,23 @@
 
 ![Âm Lịch Việt Nam - Lịch Đầy Đủ](Store-Assets/Screenshots/01-Full-Calendar-VanNien.png)
 
-## Tính năng nổi bật (v2.4.0)
+## Cài đặt & Cập nhật nhanh (v2.4.1)
+
+### Ubuntu Linux 64-bit (Ubuntu 24.04 / 26.04)
+- **Cách 1 — Tải trực tiếp từ GitHub & cài/cập nhật trong 1 lệnh duy nhất** *(giữ nguyên toàn bộ cài đặt và lịch nhắc việc cũ)*:
+  ```bash
+  curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.4.1/AmLichVietNam-2.4.1-Ubuntu-amd64.deb && sudo apt install -y --reinstall /tmp/amlich.deb && rm -f /tmp/amlich.deb
+  ```
+- **Cách 2 — Nếu đã tải file `.deb` về thư mục `Downloads`:**
+  ```bash
+  sudo apt install --reinstall ~/Downloads/AmLichVietNam-2.4.1-Ubuntu-amd64.deb
+  ```
+- Sau khi cài xong, mở **Âm Lịch Việt Nam** trong Menu ứng dụng hoặc chạy `amlich-vietnam &`.
+
+### Windows 10 / 11 (64-bit)
+- Tải file `AmLichVietNam-2.4.0-Windows-x64.exe` tại trang [Releases](https://github.com/phuonglam505/AmLichVietNam/releases/latest) và mở trực tiếp.
+
+## Tính năng nổi bật (v2.4.1)
 
 - **4 hình dáng lịch:** Chữ nhật Đứng, Bát giác 8 cạnh, Ngang 2 cột cân đối, và **Hình Tròn tích hợp đồng hồ kim giờ/phút & số La Mã mờ**.
 - **4 chế độ hiển thị:** Gọn, Hoàng đạo (Mệnh ngày, Giờ tốt, Tuổi xung), Thời tiết, và Đầy đủ (kèm lịch tháng mở rộng).
