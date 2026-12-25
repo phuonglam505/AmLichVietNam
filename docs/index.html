@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Âm Lịch Việt Nam — Lịch Bloc Âm Dương Desktop cho Windows &amp; Ubuntu</title>
+  <meta name="description" content="Ứng dụng Lịch bloc Âm – Dương Việt Nam miễn phí đặt trực tiếp trên màn hình Desktop cho Windows 10/11 &amp; Ubuntu. Chuẩn thiên văn UTC+7, 4 hình dáng, 15 khung viền cổ điển, 30 ảnh nền di sản, thời tiết 5 ngày, nhắc việc thông minh &amp; hiệu ứng lễ hội." />
+  <meta name="keywords" content="âm lịch việt nam, lịch vạn niên desktop, lịch âm dương windows, lịch âm ubuntu, widget lịch desktop, đổi ngày âm dương, nhắc việc lịch âm" />
+  <meta name="author" content="Hồ Phương Lâm" />
+  <meta name="theme-color" content="#120E0C" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://phuonglam505.github.io/AmLichVietNam/" />
+  <meta property="og:title" content="Âm Lịch Việt Nam — Lịch Bloc Âm Dương Desktop (Windows &amp; Ubuntu)" />
+  <meta property="og:description" content="Lịch bloc Âm – Dương chuẩn thiên văn UTC+7 đặt ngay trên màn hình Desktop. 4 hình dáng, đồng hồ kim La Mã, 15 khung viền Việt Nam, 30 ảnh nền di sản, thời tiết 5 ngày &amp; nhắc việc thông minh." />
+  <meta property="og:image" content="https://phuonglam505.github.io/AmLichVietNam/assets/banner-01-full.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/png" href="assets/app-logo.png" />
+  <link rel="apple-touch-icon" href="assets/app-logo.png" />
+
+  <!-- Fonts with full Vietnamese diacritics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Subtle Heritage Background Ornaments -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="orb orb-gold"></div>
+    <div class="orb orb-jade"></div>
+    <div class="orb orb-crimson"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Âm Lịch Việt Nam - Trang chủ">
+        <img src="assets/app-logo.png" alt="Logo Âm Lịch Việt Nam" class="brand-logo" width="40" height="40" />
+        <div class="brand-text">
+          <span class="brand-name">Âm Lịch Việt Nam</span>
+          <span class="brand-sub">Desktop Calendar · v2.4.1</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#tra-cuu">Tra cứu Âm lịch</a>
+        <a href="#giao-dien">Hình ảnh</a>
+        <a href="#le-hoi">Lễ hội</a>
+        <a href="#tai-ve">Tải về</a>
+        <a href="#hoi-dap">Hỏi đáp</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://github.com/phuonglam505/AmLichVietNam" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" aria-label="Xem mã nguồn trên GitHub">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.13-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.04 11.04 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="#tai-ve" class="btn btn-primary btn-sm">Tải miễn phí</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Mở menu điều hướng" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <a href="#tinh-nang">Tính năng nổi bật</a>
+      <a href="#tra-cuu">Tra cứu &amp; Đổi ngày Âm Dương</a>
+      <a href="#giao-dien">Thư viện giao diện</a>
+      <a href="#le-hoi">Hiệu ứng lễ hội</a>
+      <a href="#tai-ve">Tải về &amp; Cài đặt</a>
+      <a href="#hoi-dap">Câu hỏi thường gặp</a>
+      <a href="https://github.com/phuonglam505/AmLichVietNam" target="_blank" rel="noopener">Mã nguồn trên GitHub ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-drum-watermark" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill-badge">
+            <span class="dot-live"></span>
+            <span>Phiên bản 2.4.1 · Windows 10/11 &amp; Ubuntu Linux</span>
+          </div>
+
+          <h1 class="hero-title">
+            Lịch Bloc <span class="text-gold">Âm – Dương</span><br />
+            Đậm Hồn Việt Ngay Trên Desktop
+          </h1>
+
+          <p class="hero-desc">
+            Ứng dụng lịch vạn niên đặt trực tiếp trên màn hình máy tính, tính toán thiên văn chuẩn Việt Nam (<strong>UTC+7</strong>). Kết hợp tinh hoa hoa văn truyền thống với giao diện hiện đại, thời tiết 5 ngày, nhắc việc lịch Âm và hiệu ứng lễ hội sống động.
+          </p>
+
+          <div class="hero-cta">
+            <a href="https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.4.1/AmLichDesktop.exe" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M3 5.55 10.35 4.5v7.1H3V5.55zm0 12.9 7.35 1.05v-7.1H3v6.05zm8.2 1.17L21 21v-8.6h-9.8v7.22zm0-15.24v7.22H21V3l-9.8 1.38z"/></svg>
+              <span>Tải cho Windows</span>
+              <small>v2.4.1 · 4.8 MB</small>
+            </a>
+            <a href="#tai-ve" data-select-os="ubuntu" class="btn btn-outline btn-lg">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 3.2a1.65 1.65 0 1 1-1.65 1.65A1.65 1.65 0 0 1 12 5.2zM6.1 13.65a1.65 1.65 0 1 1 1.65-1.65 1.65 1.65 0 0 1-1.65 1.65zm5.9 5.15a1.65 1.65 0 1 1 1.65-1.65A1.65 1.65 0 0 1 12 18.8zm0-3.4a3.4 3.4 0 1 1 3.4-3.4 3.4 3.4 0 0 1-3.4 3.4zm5.9-1.75a1.65 1.65 0 1 1 1.65-1.65 1.65 1.65 0 0 1-1.65 1.65z"/></svg>
+              <span>Cài trên Ubuntu</span>
+              <small>.deb · 1 lệnh</small>
+            </a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric">
+              <strong>Miễn phí 100%</strong>
+              <span>Mã nguồn mở, không quảng cáo</span>
+            </div>
+            <div class="metric">
+              <strong>4 Hình Dáng</strong>
+              <span>15 khung viền · 30 ảnh di sản</span>
+            </div>
+            <div class="metric">
+              <strong>Siêu nhẹ</strong>
+              <span>Ghim Desktop kể cả Win + D</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 4-Shape Showcase Stage -->
+        <div class="hero-stage">
+          <div class="stage-card">
+            <div class="stage-tabs" role="tablist" aria-label="Chọn hình dáng lịch hiển thị">
+              <button class="stage-tab active" role="tab" aria-selected="true" data-shape="circle">Tròn · La Mã</button>
+              <button class="stage-tab" role="tab" aria-selected="false" data-shape="full">Đứng Đầy Đủ</button>
+              <button class="stage-tab" role="tab" aria-selected="false" data-shape="wide">Ngang 2 Cột</button>
+              <button class="stage-tab" role="tab" aria-selected="false" data-shape="octagon">Bát Giác</button>
+            </div>
+
+            <div class="stage-viewport">
+              <div class="stage-glow" aria-hidden="true"></div>
+              <img
+                id="stageImage"
+                src="assets/widget-circle.png"
+                alt="Âm Lịch Việt Nam — Hình tròn tích hợp đồng hồ kim La Mã"
+                class="stage-img shape-circle"
+              />
+            </div>
+
+            <div class="stage-footer">
+              <div class="stage-caption">
+                <strong id="stageTitle">Hình Tròn · Đồng Hồ Kim La Mã</strong>
+                <p id="stageDesc">Kim giờ &amp; phút cập nhật từng phút ẩn mờ sau mặt lịch, kèm nhắc việc và thời tiết tinh tế.</p>
+              </div>
+              <button class="btn-icon-text" id="stageZoomBtn" type="button" title="Xem ảnh độ phân giải đầy đủ">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>
+                <span>Phóng to</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE LUNAR TODAY + INTERACTIVE CONVERTER -->
+    <section class="section lunar-section" id="tra-cuu">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Thuật toán thiên văn Việt Nam (UTC+7)</span>
+          <h2>Hôm Nay &amp; Tra Cứu Đổi Ngày Âm ↔ Dương</h2>
+          <p>Trải nghiệm trực tiếp độ chính xác của bộ tính lịch Âm Dương ngay trên trình duyệt — hỗ trợ Can Chi, Giờ Hoàng đạo, tháng nhuận và đếm ngược ngày lễ.</p>
+        </div>
+
+        <div class="lunar-grid">
+          <!-- Today Live Card -->
+          <div class="card today-card">
+            <div class="today-top">
+              <span class="badge-jade" id="todayClock">--:--:--</span>
+              <span class="badge-gold" id="todayWeekday">Đang tải...</span>
+            </div>
+
+            <div class="today-columns">
+              <div class="date-box">
+                <span class="date-label">Dương lịch</span>
+                <div class="date-big" id="todaySolarDay">--</div>
+                <div class="date-sub" id="todaySolarMY">Tháng -- năm ----</div>
+              </div>
+              <div class="date-divider" aria-hidden="true"></div>
+              <div class="date-box lunar-box">
+                <span class="date-label">Âm lịch Việt Nam</span>
+                <div class="date-big text-gold" id="todayLunarDay">--</div>
+                <div class="date-sub" id="todayLunarMY">Tháng -- năm ----</div>
+              </div>
+            </div>
+
+            <div class="today-meta">
+              <div class="meta-row">
+                <span class="meta-key">Can Chi</span>
+                <span class="meta-val" id="todayCanChi">—</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Giờ Hoàng đạo</span>
+                <span class="meta-val" id="todayLuckyHours">—</span>
+              </div>
+              <div class="meta-row" id="todayHolidayRow" hidden>
+                <span class="meta-key">Sự kiện</span>
+                <span class="meta-val text-gold" id="todayHoliday">—</span>
+              </div>
+            </div>
+
+            <div class="countdown-strip">
+              <div class="cd-item">
+                <span class="cd-label" id="tetLabel">Tết Nguyên Đán</span>
+                <strong class="cd-value" id="tetCountdown">-- ngày</strong>
+                <small id="tetDateNote">—</small>
+              </div>
+              <div class="cd-item">
+                <span class="cd-label">Ngày Rằm sắp tới</span>
+                <strong class="cd-value" id="ramCountdown">-- ngày</strong>
+                <small id="ramDateNote">—</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Converter Card -->
+          <div class="card converter-card">
+            <div class="conv-tabs" role="tablist" aria-label="Chế độ đổi ngày">
+              <button class="conv-tab active" role="tab" aria-selected="true" data-mode="s2l">Dương → Âm</button>
+              <button class="conv-tab" role="tab" aria-selected="false" data-mode="l2s">Âm → Dương</button>
+            </div>
+
+            <!-- Solar to Lunar Form -->
+            <form id="formS2L" class="conv-form">
+              <label for="solarInput">Chọn ngày Dương lịch (1900 – 2100)</label>
+              <div class="conv-input-row">
+                <input type="date" id="solarInput" min="1900-01-31" max="2100-12-31" required />
+                <button type="button" class="btn btn-ghost btn-sm" id="btnResetToday">Hôm nay</button>
+              </div>
+            </form>
+
+            <!-- Lunar to Solar Form -->
+            <form id="formL2S" class="conv-form" hidden>
+              <label>Nhập ngày Âm lịch (hỗ trợ tháng nhuận)</label>
+              <div class="lunar-inputs">
+                <div>
+                  <span class="mini-label">Ngày</span>
+                  <input type="number" id="lunarDayIn" min="1" max="30" value="15" />
+                </div>
+                <div>
+                  <span class="mini-label">Tháng</span>
+                  <input type="number" id="lunarMonthIn" min="1" max="12" value="8" />
+                </div>
+                <div>
+                  <span class="mini-label">Năm</span>
+                  <input type="number" id="lunarYearIn" min="1900" max="2100" value="2026" />
+                </div>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="lunarLeapIn" />
+                <span>Tháng nhuận (nếu năm đó có tháng nhuận tương ứng)</span>
+              </label>
+            </form>
+
+            <!-- Conversion Output -->
+            <div class="conv-result" id="convResult" aria-live="polite">
+              <div class="conv-result-kicker" id="convKicker">Kết quả quy đổi</div>
+              <div class="conv-result-main" id="convMain">—</div>
+              <div class="conv-result-sub" id="convSub">—</div>
+              <div class="conv-result-extra" id="convExtra">—</div>
+            </div>
+
+            <div class="conv-quick-picks">
+              <span>Tra nhanh:</span>
+              <button type="button" class="chip-btn" data-quick="tet2027">Tết Đinh Mùi 2027</button>
+              <button type="button" class="chip-btn" data-quick="hungvuong">Giỗ Tổ Hùng Vương</button>
+              <button type="button" class="chip-btn" data-quick="trungthu">Trung Thu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES BENTO GRID -->
+    <section class="section" id="tinh-nang">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Tỉ mỉ trong từng chi tiết</span>
+          <h2>Mọi Thứ Bạn Cần Trên Một Tờ Lịch Desktop</h2>
+          <p>Được xây dựng bằng công nghệ native (.NET 9 WPF cho Windows &amp; Avalonia UI cho Ubuntu) để giữ mức tiêu thụ CPU &amp; RAM tối thiểu suốt cả ngày làm việc.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="card bento-card bento-wide reveal">
+            <div class="feature-icon icon-gold">❖</div>
+            <h3>15 Kiểu Khung Viền Cổ Điển &amp; 7 Chủ Đề Màu</h3>
+            <p>Biến tờ lịch Desktop thành một tác phẩm mỹ thuật đậm bản sắc Việt với 11 họa tiết vector cổ điển được vẽ trau chuốt cùng 4 kiểu khung hiện đại tối giản.</p>
+            <div class="motif-pills">
+              <span>Trống Đồng Đông Sơn</span>
+              <span>Hoa Sen</span>
+              <span>Cung Đình Huế</span>
+              <span>Sơn Mài</span>
+              <span>Hồi Văn</span>
+              <span>Chữ Thọ</span>
+              <span>Trúc Lâm</span>
+              <span>Mây Trời</span>
+              <span>Kim Tiền</span>
+              <span>Hoa Mai</span>
+              <span>Cuốn Thư</span>
+            </div>
+          </article>
+
+          <article class="card bento-card reveal">
+            <div class="feature-icon icon-crimson">◷</div>
+            <h3>4 Hình Dáng &amp; 4 Chế Độ Hiển Thị</h3>
+            <p>Chuyển đổi tức thì giữa <strong>Chữ nhật Đứng</strong>, <strong>Bát giác 8 cạnh</strong>, <strong>Ngang 2 cột</strong> và <strong>Hình Tròn đồng hồ kim La Mã</strong>. Tùy chọn 4 mức hiển thị: Gọn, Hoàng đạo, Thời tiết hoặc Đầy đủ lịch tháng.</p>
+          </article>
+
+          <article class="card bento-card reveal">
+            <div class="feature-icon icon-jade">☁</div>
+            <h3>Thời Tiết Trực Tiếp &amp; Dự Báo 5 Ngày</h3>
+            <p>Tự động định vị vị trí hiện tại, hiển thị nhiệt độ cảm giác, độ ẩm, tốc độ gió cùng <strong>dự báo 5 ngày và xác suất mưa</strong> từ nguồn mở Open-Meteo, không cần khóa API.</p>
+          </article>
+
+          <article class="card bento-card reveal">
+            <div class="feature-icon icon-gold">🔔</div>
+            <h3>Nhắc Việc Lịch Âm &amp; Dương Thông Minh</h3>
+            <p>Hỗ trợ nhắc một lần, hằng tháng (<em>Rằm, Mùng 1</em>) hoặc hằng năm (<em>ngày giỗ, sinh nhật</em>). Chọn nhanh giờ/phút, nhãn đếm ngược, <strong>Hoãn 5p / 15p</strong>, chế độ <strong>Không làm phiền</strong> và mở nhanh Google Calendar.</p>
+          </article>
+
+          <article class="card bento-card reveal">
+            <div class="feature-icon icon-crimson">🖼</div>
+            <h3>30 Ảnh Nền Di Sản &amp; Kính Nhám Mờ</h3>
+            <p>Bộ sưu tập 30 ảnh phong cảnh &amp; văn hóa ba miền tự đổi mỗi ngày hoặc ghim cố định. Chỉnh riêng độ mờ nền và độ rõ chữ, hỗ trợ hiệu ứng <strong>Frosted Glass</strong> và 3 cỡ Nhỏ (88%) / Vừa (100%) / Lớn (112%).</p>
+          </article>
+
+          <article class="card bento-card bento-full reveal">
+            <div class="bento-full-inner">
+              <div class="feature-icon icon-jade">⇄</div>
+              <div>
+                <h3>Sao Lưu 1 File JSON Dùng Chung Windows &amp; Ubuntu</h3>
+                <p>Xuất và khôi phục toàn bộ cài đặt giao diện cùng danh sách nhắc việc chỉ bằng một tệp <code>.json</code> duy nhất. Biểu tượng khay hệ thống tự động hiển thị đúng ngày Âm hôm nay, ghim gọn trên nền Desktop kể cả khi bấm <code>Win + D</code>, được kiểm chứng bởi <strong>94 bài kiểm thử đơn vị</strong>.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUAL GALLERY -->
+    <section class="section gallery-section" id="giao-dien">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Ảnh chụp thực tế</span>
+          <h2>Khám Phá 4 Phong Cách Trên Màn Hình</h2>
+          <p>Nhấp vào bất kỳ ảnh nào để phóng to độ phân giải đầy đủ và quan sát độ sắc nét của khung viền, chữ số và bố cục.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="gallery-item reveal" data-lightbox="assets/banner-01-full.png" data-caption="Lịch Bloc Đầy Đủ — Xem ngày Dương/Âm, Can Chi, Giờ Hoàng đạo, lịch tháng mở rộng, thời tiết 5 ngày &amp; nhắc việc.">
+            <img src="assets/banner-01-full.png" alt="Âm Lịch Việt Nam - Chế độ Lịch Đầy Đủ" loading="lazy" />
+            <figcaption>
+              <strong>Lịch Bloc Đầy Đủ</strong>
+              <span>Lịch tháng mở rộng · Hoàng đạo · Thời tiết 5 ngày</span>
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-item reveal" data-lightbox="assets/banner-02-circle.png" data-caption="Hình Tròn Sơn Mài &amp; Trống Đồng — Tích hợp đồng hồ kim giờ/phút &amp; số La Mã mờ tinh tế ngay sau mặt lịch.">
+            <img src="assets/banner-02-circle.png" alt="Âm Lịch Việt Nam - Hình Tròn Đồng Hồ Kim La Mã" loading="lazy" />
+            <figcaption>
+              <strong>Hình Tròn · Đồng Hồ La Mã</strong>
+              <span>Phong cách Sơn Mài &amp; Trống Đồng cổ điển</span>
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-item reveal" data-lightbox="assets/banner-03-wide.png" data-caption="Bố Cục Ngang 2 Cột — Tối ưu màn hình rộng, nổi bật trên 30 ảnh nền di sản ba miền Việt Nam.">
+            <img src="assets/banner-03-wide.png" alt="Âm Lịch Việt Nam - Bố Cục Ngang 2 Cột" loading="lazy" />
+            <figcaption>
+              <strong>Bố Cục Ngang 2 Cột</strong>
+              <span>Gọn gàng màn hình rộng · 30 ảnh nền di sản</span>
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-item reveal" data-lightbox="assets/banner-04-octagon.png" data-caption="Hình Bát Giác Hoàng Đạo — Hiển thị Mệnh ngày, Giờ Hoàng đạo, Tuổi xung &amp; danh sách nhắc việc trong ngày.">
+            <img src="assets/banner-04-octagon.png" alt="Âm Lịch Việt Nam - Hình Bát Giác Hoàng Đạo" loading="lazy" />
+            <figcaption>
+              <strong>Hình Bát Giác · Hoàng Đạo</strong>
+              <span>Mệnh ngày · Giờ tốt · Tuổi xung · Nhắc việc</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- FESTIVE EFFECTS SHOWCASE -->
+    <section class="section festive-section" id="le-hoi">
+      <div class="container">
+        <div class="festive-box">
+          <canvas id="festiveCanvas" class="festive-canvas" aria-hidden="true"></canvas>
+          <div class="festive-content">
+            <div class="section-header left-align">
+              <span class="eyebrow">Mới trên v2.4.1 · Đầy đủ Windows &amp; Ubuntu</span>
+              <h2>Hiệu Ứng Lễ Hội Toàn Màn Hình &amp; Âm Thanh Chân Thực</h2>
+              <p>Tự động kích hoạt vào đúng khung giờ đại lễ, tự tạm dừng khi bạn bật chế độ Không làm phiền hoặc mở ứng dụng toàn màn hình. Đi kèm thanh chỉnh âm lượng và nút tắt nhanh <code>✕</code> / <code>Esc</code>.</p>
+            </div>
+
+            <div class="festive-cards">
+              <button type="button" class="festive-card active" data-effect="tet">
+                <span class="festive-emoji">🎆</span>
+                <strong>Tết Nguyên Đán</strong>
+                <span>Pháo hoa đêm Giao Thừa cùng cánh hoa Mai vàng &amp; hoa Đào rơi</span>
+              </button>
+              <button type="button" class="festive-card" data-effect="national">
+                <span class="festive-emoji">🎇</span>
+                <strong>Đại Lễ 30/4 &amp; 2/9</strong>
+                <span>Màn pháo hoa rực rỡ chào mừng ngày lễ lớn dân tộc</span>
+              </button>
+              <button type="button" class="festive-card" data-effect="midautumn">
+                <span class="festive-emoji">🏮</span>
+                <strong>Rằm Trung Thu</strong>
+                <span>Trăng rằm vàng sáng &amp; đèn lồng thả bay lơ lửng trên Desktop</span>
+              </button>
+              <button type="button" class="festive-card" data-effect="christmas">
+                <span class="festive-emoji">❄️</span>
+                <strong>Giáng Sinh (Noel)</strong>
+                <span>Dây đèn ấm áp &amp; tuyết rơi đa tầng nhẹ nhàng thư giãn</span>
+              </button>
+            </div>
+
+            <div class="festive-controls">
+              <span id="festiveStatus">Đang mô phỏng nhẹ: <strong>Tết Nguyên Đán</strong></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="toggleFestiveBtn">Tạm dừng hiệu ứng</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD & INSTALL SECTION -->
+    <section class="section download-section" id="tai-ve">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Phát hành chính thức v2.4.1</span>
+          <h2>Tải Về &amp; Cài Đặt Trong 30 Giây</h2>
+          <p>Chọn hệ điều hành của bạn để tải gói cài đặt chính thức từ GitHub Releases — hoàn toàn miễn phí và không kèm phần mềm rác.</p>
+        </div>
+
+        <div class="os-tabs" role="tablist" aria-label="Chọn hệ điều hành">
+          <button class="os-tab active" role="tab" aria-selected="true" data-os="windows">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 5.55 10.35 4.5v7.1H3V5.55zm0 12.9 7.35 1.05v-7.1H3v6.05zm8.2 1.17L21 21v-8.6h-9.8v7.22zm0-15.24v7.22H21V3l-9.8 1.38z"/></svg>
+            <span>Windows 10 / 11 (64-bit)</span>
+          </button>
+          <button class="os-tab" role="tab" aria-selected="false" data-os="ubuntu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 3.2a1.65 1.65 0 1 1-1.65 1.65A1.65 1.65 0 0 1 12 5.2zM6.1 13.65a1.65 1.65 0 1 1 1.65-1.65 1.65 1.65 0 0 1-1.65 1.65zm5.9 5.15a1.65 1.65 0 1 1 1.65-1.65A1.65 1.65 0 0 1 12 18.8zm0-3.4a3.4 3.4 0 1 1 3.4-3.4 3.4 3.4 0 0 1-3.4 3.4zm5.9-1.75a1.65 1.65 0 1 1 1.65-1.65 1.65 1.65 0 0 1-1.65 1.65z"/></svg>
+            <span>Ubuntu Linux (22.04 / 24.04 / 26.04)</span>
+          </button>
+        </div>
+
+        <!-- Windows Panel -->
+        <div class="card os-panel" id="panel-windows">
+          <div class="os-panel-head">
+            <div>
+              <h3>Âm Lịch Việt Nam cho Windows 10 / 11</h3>
+              <p>Bản chạy trực tiếp siêu gọn (~4.8 MB), không cần cài đặt rườm rà. Cũng có mặt trên <strong>Microsoft Store</strong> (tìm kiếm <code>Âm lịch - Việt Nam</code>).</p>
+            </div>
+            <div class="os-actions">
+              <a href="https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.4.1/AmLichDesktop.exe" class="btn btn-primary btn-lg">
+                <span>Tải AmLichDesktop.exe</span>
+                <small>v2.4.1 · 4.8 MB</small>
+              </a>
+              <a href="https://github.com/phuonglam505/AmLichVietNam/releases/latest" target="_blank" rel="noopener" class="btn btn-ghost">Trang GitHub Releases ↗</a>
+            </div>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">01</span>
+              <h4>Chạy trực tiếp file .exe</h4>
+              <p>Nhấp đúp <code>AmLichDesktop.exe</code> để mở lịch ngay trên Desktop. Yêu cầu <a href="https://dotnet.microsoft.com/en-us/download/dotnet/9.0" target="_blank" rel="noopener">.NET 9 Desktop Runtime</a> (nếu máy chưa có, Windows sẽ gợi ý tải tự động).</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">02</span>
+              <h4>Tùy biến theo gu của bạn</h4>
+              <p>Bấm biểu tượng <strong>Bánh răng (Cài đặt)</strong> để chọn hình dáng, khung viền, 30 ảnh nền di sản và bật <em>Tự động khởi động cùng Windows</em>.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">03</span>
+              <h4>Cập nhật giữ nguyên dữ liệu</h4>
+              <p>Khi có bản mới, nhấp chuột phải khay hệ thống chọn <strong>Thoát</strong> rồi chép đè file <code>.exe</code> mới — toàn bộ <code>settings.json</code> &amp; <code>reminders.json</code> được giữ nguyên.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ubuntu Panel -->
+        <div class="card os-panel" id="panel-ubuntu" hidden>
+          <div class="os-panel-head">
+            <div>
+              <h3>Âm Lịch Việt Nam cho Ubuntu Linux (64-bit)</h3>
+              <p>Gói <code>.deb</code> chuẩn (Avalonia UI 11 + .NET 9 self-contained, ~44.8 MB), hỗ trợ Ubuntu 22.04 / 24.04 / 26.04 với trọn bộ 4 hiệu ứng lễ hội &amp; âm thanh PipeWire/PulseAudio.</p>
+            </div>
+            <div class="os-actions">
+              <a href="https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.4.1/AmLichVietNam-2.4.1-amd64.deb" class="btn btn-primary btn-lg">
+                <span>Tải gói .deb (v2.4.1)</span>
+                <small>amd64 · 44.8 MB</small>
+              </a>
+              <a href="https://github.com/phuonglam505/AmLichVietNam/releases/latest" target="_blank" rel="noopener" class="btn btn-ghost">Trang GitHub Releases ↗</a>
+            </div>
+          </div>
+
+          <div class="cmd-block">
+            <div class="cmd-head">
+              <span>Cài đặt mới bằng 1 lệnh duy nhất (Terminal · Ctrl + Alt + T)</span>
+              <button type="button" class="copy-btn" data-copy-target="cmdInstall">Sao chép</button>
+            </div>
+            <pre><code id="cmdInstall">curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.4.1/AmLichVietNam-2.4.1-amd64.deb &amp;&amp; sudo apt install -y /tmp/amlich.deb &amp;&amp; rm -f /tmp/amlich.deb</code></pre>
+          </div>
+
+          <div class="cmd-block">
+            <div class="cmd-head">
+              <span>Cập nhật lên v2.4.1 (giữ nguyên 100% cài đặt &amp; nhắc việc)</span>
+              <button type="button" class="copy-btn" data-copy-target="cmdUpdate">Sao chép</button>
+            </div>
+            <pre><code id="cmdUpdate">pkill -f AmLichUbuntu 2&gt;/dev/null || true
+curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.4.1/AmLichVietNam-2.4.1-amd64.deb &amp;&amp; sudo apt install -y --reinstall /tmp/amlich.deb &amp;&amp; rm -f /tmp/amlich.deb</code></pre>
+          </div>
+
+          <div class="ubuntu-notes">
+            <p><strong>Khởi chạy:</strong> Mở <em>Âm Lịch Việt Nam</em> trong Menu ứng dụng (Show Apps) hoặc chạy <code>amlich-vietnam &amp;</code>.</p>
+            <p><strong>Gợi ý âm thanh lễ hội:</strong> Âm thanh pháo hoa (<code>.wav</code>) hoạt động sẵn qua <code>pw-play</code>/<code>paplay</code>. Để nghe trọn vẹn nhạc MP3 Trung Thu &amp; Giáng Sinh, cài thêm tùy chọn: <code>sudo apt install -y ffmpeg</code>.</p>
+          </div>
+
+          <details class="uninstall-box">
+            <summary>Xem lệnh gỡ bỏ ứng dụng trên Ubuntu</summary>
+            <div class="cmd-block compact">
+              <div class="cmd-head">
+                <span>Gỡ ứng dụng (giữ lại nhắc việc &amp; cài đặt)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmdRemoveKeep">Sao chép</button>
+              </div>
+              <pre><code id="cmdRemoveKeep">pkill -f AmLichUbuntu 2&gt;/dev/null || true
+sudo apt remove -y amlich-vietnam</code></pre>
+            </div>
+            <div class="cmd-block compact">
+              <div class="cmd-head">
+                <span>Gỡ bỏ hoàn toàn 100% (xóa cả dữ liệu &amp; shortcut)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmdPurge">Sao chép</button>
+              </div>
+              <pre><code id="cmdPurge">pkill -f AmLichUbuntu 2&gt;/dev/null || true
+sudo apt purge -y amlich-vietnam
+rm -rf ~/.config/AmLichDesktop ~/.cache/AmLichDesktop
+rm -f ~/.config/autostart/amlich-desktop.desktop ~/.local/share/applications/amlich-desktop.desktop ~/Desktop/AmLichDesktop.desktop</code></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ & PRIVACY -->
+    <section class="section faq-section" id="hoi-dap">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Minh bạch &amp; Tin cậy</span>
+          <h2>Câu Hỏi Thường Gặp</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Phần mềm có hoàn toàn miễn phí và không quảng cáo không?</summary>
+            <p>Có. <strong>Âm Lịch Việt Nam</strong> hoàn toàn miễn phí, không quảng cáo, không giới hạn tính năng và công khai mã nguồn trên <a href="https://github.com/phuonglam505/AmLichVietNam" target="_blank" rel="noopener">GitHub</a> để cộng đồng cùng kiểm chứng.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Ứng dụng có thu thập dữ liệu cá nhân hay theo dõi người dùng không?</summary>
+            <p>Không. Toàn bộ cài đặt giao diện và danh sách nhắc việc được lưu cục bộ trên máy bạn (<code>%AppData%\AmLichDesktop</code> trên Windows hoặc <code>~/.config/AmLichDesktop</code> trên Ubuntu). Kết nối mạng chỉ dùng để lấy dự báo thời tiết công khai từ API mở Open-Meteo khi bạn bật tính năng thời tiết.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Làm sao đồng bộ nhắc việc và cài đặt giữa máy Windows và Ubuntu?</summary>
+            <p>Trong cửa sổ <strong>Cài đặt</strong> của ứng dụng, bạn chọn <em>Sao lưu ra file JSON</em> để lưu toàn bộ thiết lập &amp; lịch nhắc việc thành 1 file duy nhất, sau đó chép sang máy kia và chọn <em>Khôi phục</em> — định dạng tương thích 100% giữa Windows và Ubuntu.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Khi bấm tổ hợp phím Win + D để về màn hình Desktop, lịch có bị ẩn mất không?</summary>
+            <p>Không. Phiên bản Windows được ghim trực tiếp vào lớp nền Desktop (Desktop shell layer), giúp tờ lịch luôn nằm gọn gàng trên hình nền như một lịch bloc thực thụ mà không che cửa sổ làm việc và không biến mất khi bấm <code>Win + D</code>.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Dữ liệu lịch Âm – Dương có chính xác theo chuẩn Việt Nam không?</summary>
+            <p>Có. Toàn bộ thuật toán tính điểm Sóc (New Moon) và Trung Khí được tính theo múi giờ chuẩn Việt Nam <strong>UTC+7</strong>, xử lý đầy đủ tháng nhuận và đã vượt qua bộ <strong>94 bài kiểm thử đơn vị tự động</strong> cho giai đoạn nhiều năm liên tục.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/app-logo.png" alt="Logo Âm Lịch Việt Nam" width="38" height="38" />
+        <div>
+          <strong>Âm Lịch Việt Nam</strong>
+          <p>Tác giả: <strong>Hồ Phương Lâm</strong> · <a href="mailto:hophuonglam@outlook.com">hophuonglam@outlook.com</a></p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/phuonglam505/AmLichVietNam" target="_blank" rel="noopener">Mã nguồn GitHub</a>
+        <a href="https://github.com/phuonglam505/AmLichVietNam/releases" target="_blank" rel="noopener">Tất cả phiên bản</a>
+        <a href="https://github.com/phuonglam505/AmLichVietNam/issues" target="_blank" rel="noopener">Báo lỗi &amp; Góp ý</a>
+        <a href="https://github.com/phuonglam505" target="_blank" rel="noopener">Các phần mềm khác</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Đóng ảnh">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
