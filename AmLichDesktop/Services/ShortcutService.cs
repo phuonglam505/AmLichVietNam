@@ -99,17 +99,42 @@ public static class ShortcutService
 
     private static void WriteShortcut(string shortcutPath, string exePath)
     {
-        string workingDir = Path.GetDirectoryName(exePath) ?? string.Empty;
+        WriteCustomShortcut(
+            shortcutPath,
+            targetPath: exePath,
+            arguments: null,
+            workingDir: Path.GetDirectoryName(exePath),
+            iconPath: exePath);
+    }
+
+    public static void WriteCustomShortcut(
+        string shortcutPath,
+        string targetPath,
+        string? arguments = null,
+        string? workingDir = null,
+        string? iconPath = null,
+        string description = "Âm Lịch Việt Nam đặt trên màn hình Desktop")
+    {
+        string? dir = Path.GetDirectoryName(shortcutPath);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
         var link = (IShellLinkW)new ShellLink();
         try
         {
-            link.SetPath(exePath);
+            link.SetPath(targetPath);
+            if (!string.IsNullOrEmpty(arguments))
+            {
+                link.SetArguments(arguments);
+            }
             if (!string.IsNullOrEmpty(workingDir))
             {
                 link.SetWorkingDirectory(workingDir);
             }
-            link.SetDescription("Âm Lịch Việt Nam đặt trên màn hình Desktop");
-            link.SetIconLocation(exePath, 0);
+            link.SetDescription(description);
+            if (!string.IsNullOrEmpty(iconPath))
+            {
+                link.SetIconLocation(iconPath, 0);
+            }
 
             var file = (IPersistFile)link;
             file.Save(shortcutPath, fRemember: false);

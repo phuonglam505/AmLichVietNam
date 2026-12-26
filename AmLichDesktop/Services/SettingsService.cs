@@ -1,4 +1,6 @@
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AmLichDesktop.Models;
@@ -17,7 +19,11 @@ public sealed class AppBackupPayload
 public static class SettingsService
 {
     private const string RegistryRunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string StartupApprovedRunKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+    private const string StartupApprovedFolderKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder";
     private const string StartupValueName = "AmLichDesktop";
+    private const string StartupShortcutName = "AmLichDesktop.lnk";
+    private const string MsixAppId = "AmLichVietNam";
 
     private static readonly string SettingsDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -31,6 +37,38 @@ public static class SettingsService
         Converters = { new JsonStringEnumConverter() }
     };
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetCurrentPackageFamilyName(ref int packageFamilyNameLength, StringBuilder? packageFamilyName);
+
+    public static bool TryGetCurrentPackageFamilyName(out string packageFamilyName)
+    {
+        packageFamilyName = string.Empty;
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            int length = 0;
+            int rc = GetCurrentPackageFamilyName(ref length, null);
+            const int ErrorInsufficientBuffer = 122;
+            if (rc != ErrorInsufficientBuffer || length <= 1) return false;
+
+            var sb = new StringBuilder(length);
+            rc = GetCurrentPackageFamilyName(ref length, sb);
+            if (rc == 0 && sb.Length > 0)
+            {
+                packageFamilyName = sb.ToString();
+                return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    public static string GetStartupShortcutPath()
+    {
+        string startupDir = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
+        return Path.Combine(startupDir, StartupShortcutName);
+    }
+
     public static AppSettings Load()
     {
         try
@@ -41,12 +79,13 @@ public static class SettingsService
                 var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
                 if (settings is not null)
                 {
-                    // Allow full 0%–100% background opacity (including 0% transparent & Frosted Glass modes!)
                     settings.Opacity = Math.Clamp(settings.Opacity, 0.0, 1.0);
                     settings.TextOpacity = Math.Clamp(settings.TextOpacity, 0.25, 1.0);
                     settings.BackgroundOpacity = Math.Clamp(settings.BackgroundOpacity, 0.15, 0.85);
                     settings.CelebrationVolume = Math.Clamp(settings.CelebrationVolume, 0.10, 1.0);
-                    settings.StartWithWindows = IsStartupEnabled();
+
+                    // Self-heal startup registration if user copied app/settings to another folder or PC
+                    ReconcileStartupOnLaunch(settings);
                     return settings;
                 }
             }
@@ -56,10 +95,47 @@ public static class SettingsService
             // Fall back to default settings if config file is corrupted
         }
 
-        return new AppSettings
+        var fallback = new AppSettings();
+        ReconcileStartupOnLaunch(fallback);
+        return fallback;
+    }
+
+    /// <summary>
+    /// Ensures Windows auto-start stays pointed at the CURRENT executable path even when
+    /// the user moves AmLichDesktop.exe to another folder or copies settings to a new PC.
+    /// </summary>
+    private static void ReconcileStartupOnLaunch(AppSettings settings)
+    {
+        bool disabledInTaskManager = IsStartupDisabledByTaskManager();
+        bool currentlyValid = IsStartupEnabledForCurrentExecutable();
+
+        if (settings.StartWithWindows)
         {
-            StartWithWindows = IsStartupEnabled()
-        };
+            if (disabledInTaskManager)
+            {
+                // Respect explicit user disable in Windows Task Manager -> Startup Apps
+                settings.StartWithWindows = false;
+                return;
+            }
+
+            if (!currentlyValid)
+            {
+                // Auto-repair stale path or register fresh on new machine!
+                SetStartupEnabled(true);
+            }
+
+            settings.StartWithWindows = IsStartupEnabled();
+        }
+        else if (IsStartupEntryPresent() && !disabledInTaskManager)
+        {
+            // Registry/Startup entry already exists (e.g. upgraded from earlier version): heal path if stale
+            if (!currentlyValid) SetStartupEnabled(true);
+            settings.StartWithWindows = IsStartupEnabled();
+        }
+        else
+        {
+            settings.StartWithWindows = false;
+        }
     }
 
     public static void Save(AppSettings settings)
@@ -68,15 +144,11 @@ public static class SettingsService
         {
             Directory.CreateDirectory(SettingsDirectory);
             string json = JsonSerializer.Serialize(settings, JsonOptions);
-            // Atomic temp-file write + replace prevents 0-byte corruption on abrupt shutdown/power loss
             string tmpPath = SettingsPath + ".tmp";
             File.WriteAllText(tmpPath, json);
             File.Move(tmpPath, SettingsPath, overwrite: true);
         }
-        catch
-        {
-            // Ignore disk write errors to keep desktop widget resilient
-        }
+        catch { }
     }
 
     public static void ExportBackup(string targetPath, AppSettings settings, IReadOnlyList<ReminderItem> reminders)
@@ -107,42 +179,221 @@ public static class SettingsService
         return payload;
     }
 
-    public static bool IsStartupEnabled()
+    public static string? ExtractExePathFromRunValue(string? rawValue)
+    {
+        if (string.IsNullOrWhiteSpace(rawValue)) return null;
+        string trimmed = rawValue.Trim();
+        if (trimmed.StartsWith('"'))
+        {
+            int endQuote = trimmed.IndexOf('"', 1);
+            return endQuote > 1 ? trimmed[1..endQuote].Trim() : trimmed.Trim('"');
+        }
+
+        int exeIdx = trimmed.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+        if (exeIdx > 0)
+        {
+            return trimmed[..(exeIdx + 4)].Trim();
+        }
+        return trimmed;
+    }
+
+    /// <summary>
+    /// Windows 10/11 stores Task Manager Startup Apps enable/disable state in StartupApproved binary flags:
+    /// even first byte (0x02 / 0x06) = Enabled, odd first byte (0x03 / 0x01 / 0x05 / 0x07) = Disabled.
+    /// </summary>
+    public static bool IsStartupApprovedBytesDisabled(byte[]? data)
+    {
+        if (data is null || data.Length == 0) return false;
+        return (data[0] & 0x01) == 1;
+    }
+
+    private static bool IsStartupDisabledByTaskManager()
+    {
+        try
+        {
+            if (IsRegistryApprovedDisabled(StartupApprovedRunKey, StartupValueName)) return true;
+            if (File.Exists(GetStartupShortcutPath()) &&
+                IsRegistryApprovedDisabled(StartupApprovedFolderKey, StartupShortcutName))
+                return true;
+        }
+        catch { }
+        return false;
+    }
+
+    private static bool IsRegistryApprovedDisabled(string subKeyPath, string entryName)
+    {
+        try
+        {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(subKeyPath, writable: false);
+            if (key?.GetValue(entryName) is byte[] bytes)
+            {
+                return IsStartupApprovedBytesDisabled(bytes);
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    private static void EnsureStartupApprovedEnabled(string subKeyPath, string entryName)
+    {
+        try
+        {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(subKeyPath, writable: true);
+            if (key?.GetValue(entryName) is byte[] bytes && IsStartupApprovedBytesDisabled(bytes))
+            {
+                // Replace with clean Windows-standard Enabled flag (02 00 00 00 00 00 00 00 00 00 00 00)
+                key.SetValue(entryName, new byte[] { 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, RegistryValueKind.Binary);
+            }
+        }
+        catch { }
+    }
+
+    private static string? ReadRegisteredRunExePath()
     {
         try
         {
             using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RegistryRunKey, writable: false);
-            return key?.GetValue(StartupValueName) is string val && !string.IsNullOrWhiteSpace(val);
+            return ExtractExePathFromRunValue(key?.GetValue(StartupValueName) as string);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static bool IsStartupEntryPresent()
+    {
+        if (!string.IsNullOrWhiteSpace(ReadRegisteredRunExePath())) return true;
+        return File.Exists(GetStartupShortcutPath());
+    }
+
+    private static bool IsStartupEnabledForCurrentExecutable()
+    {
+        if (IsStartupDisabledByTaskManager()) return false;
+
+        if (TryGetCurrentPackageFamilyName(out _))
+        {
+            return File.Exists(GetStartupShortcutPath());
+        }
+
+        string? currentExe = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(currentExe)) return false;
+
+        string? regExe = ReadRegisteredRunExePath();
+        if (!string.IsNullOrWhiteSpace(regExe) &&
+            string.Equals(Path.GetFullPath(regExe), Path.GetFullPath(currentExe), StringComparison.OrdinalIgnoreCase) &&
+            File.Exists(regExe))
+        {
+            return true;
+        }
+
+        return File.Exists(GetStartupShortcutPath());
+    }
+
+    public static bool IsStartupEnabled()
+    {
+        if (IsStartupDisabledByTaskManager()) return false;
+
+        if (File.Exists(GetStartupShortcutPath()))
+        {
+            return true;
+        }
+
+        string? regExe = ReadRegisteredRunExePath();
+        return !string.IsNullOrWhiteSpace(regExe) && File.Exists(regExe);
+    }
+
+    public static bool SetStartupEnabled(bool enable)
+    {
+        string shortcutPath = GetStartupShortcutPath();
+
+        if (!enable)
+        {
+            try
+            {
+                using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RegistryRunKey, writable: true);
+                key?.DeleteValue(StartupValueName, throwOnMissingValue: false);
+            }
+            catch { }
+
+            try
+            {
+                if (File.Exists(shortcutPath)) File.Delete(shortcutPath);
+            }
+            catch { }
+
+            return true;
+        }
+
+        // Case 1: MSIX / Microsoft Store install — Registry HKCU\Run is virtualized by Windows,
+        // so create a resilient Startup Folder shortcut pointing to shell:AppsFolder\<PFN>!AmLichVietNam
+        // (survives all future Store version updates automatically!).
+        if (TryGetCurrentPackageFamilyName(out string pfn))
+        {
+            try
+            {
+                string explorerExe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+                ShortcutService.WriteCustomShortcut(
+                    shortcutPath,
+                    targetPath: explorerExe,
+                    arguments: $"shell:AppsFolder\\{pfn}!{MsixAppId}",
+                    workingDir: Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    iconPath: Environment.ProcessPath);
+                EnsureStartupApprovedEnabled(StartupApprovedFolderKey, StartupShortcutName);
+                return File.Exists(shortcutPath);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // Case 2: Standard / Portable .exe — use CreateSubKey (never null on fresh Windows accounts!),
+        // clear any Task Manager Disabled flag in StartupApproved\Run, and fall back to Startup Folder .lnk
+        // if Registry Run is blocked by antivirus or Group Policy.
+        string? exePath = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath)) return false;
+
+        bool registryOk = false;
+        try
+        {
+            using RegistryKey? key = Registry.CurrentUser.CreateSubKey(RegistryRunKey, writable: true);
+            if (key is not null)
+            {
+                key.SetValue(StartupValueName, $"\"{exePath}\"", RegistryValueKind.String);
+                EnsureStartupApprovedEnabled(StartupApprovedRunKey, StartupValueName);
+                string? verify = ReadRegisteredRunExePath();
+                registryOk = !string.IsNullOrWhiteSpace(verify) &&
+                    string.Equals(Path.GetFullPath(verify), Path.GetFullPath(exePath), StringComparison.OrdinalIgnoreCase);
+            }
+        }
+        catch
+        {
+            registryOk = false;
+        }
+
+        if (registryOk)
+        {
+            // Clean up any old fallback shortcut so Windows only launches one instance
+            try { if (File.Exists(shortcutPath)) File.Delete(shortcutPath); } catch { }
+            return true;
+        }
+
+        // Fallback: Startup Folder shortcut (.lnk) works even when HKCU\Run is restricted
+        try
+        {
+            ShortcutService.WriteCustomShortcut(
+                shortcutPath,
+                targetPath: exePath,
+                arguments: null,
+                workingDir: Path.GetDirectoryName(exePath),
+                iconPath: exePath);
+            EnsureStartupApprovedEnabled(StartupApprovedFolderKey, StartupShortcutName);
+            return File.Exists(shortcutPath);
         }
         catch
         {
             return false;
-        }
-    }
-
-    public static void SetStartupEnabled(bool enable)
-    {
-        try
-        {
-            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RegistryRunKey, writable: true);
-            if (key is null) return;
-
-            if (enable)
-            {
-                string? exePath = Environment.ProcessPath;
-                if (!string.IsNullOrWhiteSpace(exePath))
-                {
-                    key.SetValue(StartupValueName, $"\"{exePath}\"");
-                }
-            }
-            else
-            {
-                key.DeleteValue(StartupValueName, throwOnMissingValue: false);
-            }
-        }
-        catch
-        {
-            // Ignore registry permission errors
         }
     }
 }

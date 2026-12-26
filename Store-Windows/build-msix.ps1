@@ -16,7 +16,7 @@ param(
     [string]$Publisher = "CN=B8E773C5-32C7-4655-9B42-80922804408B",
     [string]$PublisherDisplayName = "hophuonglam",
     [string]$DisplayName = "Âm lịch - Việt Nam",
-    [string]$Version = "2.4.0.0",
+    [string]$Version = "2.4.1.0",
     [switch]$SelfSign
 )
 

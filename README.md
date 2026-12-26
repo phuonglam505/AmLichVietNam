@@ -66,7 +66,7 @@ rm -f ~/.config/autostart/amlich-desktop.desktop ~/.local/share/applications/aml
 
 ## 2. Hướng dẫn cho Windows 10 / 11 (64-bit)
 
-1. Tải file `AmLichVietNam-2.4.0-Windows-x64.exe` tại trang [Releases](https://github.com/phuonglam505/AmLichVietNam/releases/latest) *(yêu cầu .NET 9 Desktop Runtime)* hoặc cài đặt qua **Microsoft Store** (tìm **`Âm lịch - Việt Nam`**).
+1. Tải file `AmLichVietNam-2.4.1-Windows-x64.exe` tại trang [Releases](https://github.com/phuonglam505/AmLichVietNam/releases/latest) *(yêu cầu .NET 9 Desktop Runtime)* hoặc cài đặt qua **Microsoft Store** (tìm **`Âm lịch - Việt Nam`**).
 2. Nhấp đúp để chạy trực tiếp — bấm biểu tượng **Bánh răng (Cài đặt)** trên lịch để chọn hình dáng, chủ đề màu, khung viền, hình nền và bật **Tự động khởi động cùng Windows**.
 3. Để cập nhật bản rời `.exe`: chọn **Thoát** ở khay hệ thống (System Tray), sau đó chép đè file `.exe` mới (dữ liệu `settings.json` và `reminders.json` được giữ nguyên).
 

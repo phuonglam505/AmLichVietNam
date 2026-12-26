@@ -1101,6 +1101,16 @@ public partial class MainWindow : Window
 
         // Trim one-time startup XAML/JIT working-set pages once UI has settled
         _ = Task.Delay(2500).ContinueWith(_ => Dispatcher.BeginInvoke(Win32Helper.TrimWorkingSet));
+
+        // When auto-launched at Windows logon, Explorer's Progman/WorkerW shell may finish initializing
+        // a couple of seconds after logon; re-apply desktop layer once to ensure widget stays visible!
+        if (_settings.Win11WidgetOnlyMode || _settings.LayerMode == WidgetLayerMode.DesktopBottom)
+        {
+            _ = Task.Delay(3200).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+            {
+                if (IsVisible && !_isSettingsPreviewActive) ApplyLayerMode();
+            }));
+        }
     }
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -2818,10 +2828,10 @@ public partial class MainWindow : Window
             BuildCalendarMonth();
         }
 
-        if (_settings.StartWithWindows != startWithWindows)
+        if (startWithWindows || _settings.StartWithWindows != startWithWindows)
         {
-            _settings.StartWithWindows = startWithWindows;
             SettingsService.SetStartupEnabled(startWithWindows);
+            _settings.StartWithWindows = startWithWindows && SettingsService.IsStartupEnabled();
         }
 
         if (cityChanged)
@@ -2892,6 +2902,16 @@ public partial class MainWindow : Window
 
         // Trim one-time startup XAML/JIT working-set pages once UI has settled
         _ = Task.Delay(2500).ContinueWith(_ => Dispatcher.BeginInvoke(Win32Helper.TrimWorkingSet));
+
+        // When auto-launched at Windows logon, Explorer's Progman/WorkerW shell may finish initializing
+        // a couple of seconds after logon; re-apply desktop layer once to ensure widget stays visible!
+        if (_settings.Win11WidgetOnlyMode || _settings.LayerMode == WidgetLayerMode.DesktopBottom)
+        {
+            _ = Task.Delay(3200).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+            {
+                if (IsVisible && !_isSettingsPreviewActive) ApplyLayerMode();
+            }));
+        }
     }
 
     public void ResetPositionFromSettings() => ResetToDefaultPosition();
@@ -3093,8 +3113,8 @@ public partial class MainWindow : Window
 
     private void SetStartup(bool enable)
     {
-        _settings.StartWithWindows = enable;
         SettingsService.SetStartupEnabled(enable);
+        _settings.StartWithWindows = enable && SettingsService.IsStartupEnabled();
         SettingsService.Save(_settings);
         ApplySettingsToUi();
     }

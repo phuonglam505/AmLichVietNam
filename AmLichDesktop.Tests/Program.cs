@@ -402,5 +402,17 @@ AssertEqual("Relative countdown today", "Hôm nay", ReminderService.FormatRelati
 AssertEqual("Relative countdown tomorrow", "Ngày mai", ReminderService.FormatRelativeCountdown(feb28.AddDays(1), feb28));
 AssertEqual("Relative countdown +4 days", "Còn 4 ngày", ReminderService.FormatRelativeCountdown(feb28.AddDays(4), feb28));
 
+// 14. Windows Startup Registration & StartupApproved Helpers
+AssertEqual("ExtractExePath quoted with spaces", @"D:\My Tools\AmLichDesktop.exe",
+    SettingsService.ExtractExePathFromRunValue("\"D:\\My Tools\\AmLichDesktop.exe\" --autostart"));
+AssertEqual("ExtractExePath unquoted with args", @"C:\Apps\AmLichDesktop.exe",
+    SettingsService.ExtractExePathFromRunValue(@"C:\Apps\AmLichDesktop.exe --minimized"));
+AssertEqual("StartupApproved 0x02 is enabled", false,
+    SettingsService.IsStartupApprovedBytesDisabled([0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+AssertEqual("StartupApproved 0x03 is disabled", true,
+    SettingsService.IsStartupApprovedBytesDisabled([0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+AssertEqual("StartupApproved null is enabled", false,
+    SettingsService.IsStartupApprovedBytesDisabled(null));
+
 Console.WriteLine($"\nSummary: {passed} passed, {failed} failed.");
 return failed == 0 ? 0 : 1;
