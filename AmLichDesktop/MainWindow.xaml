@@ -256,6 +256,7 @@
                     <MenuItem Header="Tra cứu Âm ↔ Dương &amp; Đếm ngược Tết..." Click="OpenDateLookup_Click"/>
                     <MenuItem Header="Về ngày hôm nay" Click="TodayButton_Click"/>
                     <MenuItem Header="Cài đặt..." Click="SettingsButton_Click"/>
+                    <MenuItem Header="Kiểm tra cập nhật..." Click="MenuCheckUpdates_Click"/>
                     <MenuItem Header="Khóa / Mở khóa vị trí" Click="LockButton_Click"/>
                     <MenuItem Header="Ẩn xuống khay hệ thống" Click="HideButton_Click"/>
                     <Separator/>

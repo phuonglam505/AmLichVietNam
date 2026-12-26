@@ -146,6 +146,8 @@ public partial class SettingsWindow : Window
         WeatherCityBox.Text = s.WeatherCity ?? string.Empty;
         UpdateResolvedLocationStatus(s.WeatherResolvedLocation);
         StartupCheck.IsChecked = _draftStartup;
+        AutoUpdateCheck.IsChecked = s.AutoCheckUpdates;
+        AuthorVersionText.Text = $"{AmLichDesktop.Services.UpdateService.GetCurrentVersionDisplay()} · Tác giả: hophuonglam@outlook.com";
         AutoGoogleCalCheck.IsChecked = _draftAutoGCal;
         DndModeCheck.IsChecked = _draftDndMode;
         DesktopEffectsCheck.IsChecked = _draftDesktopEffects;
@@ -385,6 +387,23 @@ public partial class SettingsWindow : Window
     {
         var (_, msg) = LinuxSettingsService.CreateUbuntuShortcuts();
         ShowSystemStatus(msg);
+    }
+
+    private void AutoUpdateCheck_Changed(object? s, RoutedEventArgs e)
+    {
+        if (_isSyncing) return;
+        _host.SetAutoCheckUpdates(AutoUpdateCheck.IsChecked == true);
+    }
+
+    private async void CheckUpdateNow_Click(object? s, RoutedEventArgs e)
+    {
+        CheckUpdateBtn.IsEnabled = false;
+        CheckUpdateBtnText.Text = "Đang kiểm tra...";
+        ShowSystemStatus("Đang kết nối GitHub Releases...");
+        var (_, hasUpdate, msg) = await _host.CheckForUpdatesAsync(manualTrigger: true);
+        CheckUpdateBtn.IsEnabled = true;
+        CheckUpdateBtnText.Text = "Kiểm tra cập nhật";
+        ShowSystemStatus(hasUpdate ? $"Đã mở bảng cập nhật ({msg})" : msg);
     }
 
     private async void ExportBackup_Click(object? s, RoutedEventArgs e)

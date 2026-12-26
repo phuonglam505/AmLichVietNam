@@ -553,6 +553,13 @@
                                               Margin="0,0,0,4.5"
                                               Checked="StartupCheck_Changed"
                                               Unchecked="StartupCheck_Changed"/>
+                                    <CheckBox x:Name="AutoUpdateCheck"
+                                              Content="Tự động kiểm tra bản cập nhật mới"
+                                              Style="{StaticResource FluentToggleSwitchStyle}"
+                                              FontSize="10.2"
+                                              Margin="0,0,0,4.5"
+                                              Checked="AutoUpdateCheck_Changed"
+                                              Unchecked="AutoUpdateCheck_Changed"/>
                                     <CheckBox x:Name="DesktopEffectsCheck"
                                               Content="Hiệu ứng lễ (Tết, 30/4, Trung Thu, Noel)"
                                               Style="{StaticResource FluentToggleSwitchStyle}"
@@ -584,16 +591,37 @@
                                         <Button Content="Dừng" Margin="1.5,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3" FontSize="9.2" ToolTip="Tắt ngay hiệu ứng đang chạy" Click="StopDesktopEffect_Click"/>
                                     </UniformGrid>
 
-                                    <Button Style="{StaticResource SettingsChoiceBtnStyle}"
-                                            Padding="9,4.5"
-                                            FontSize="10.2"
-                                            ToolTip="Tạo biểu tượng mở nhanh Âm Lịch Desktop ngoài màn hình chính"
-                                            Click="CreateShortcut_Click">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE718;" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="Tạo shortcut ngoài Desktop" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
+                                    <UniformGrid Columns="2">
+                                        <Button Style="{StaticResource SettingsChoiceBtnStyle}"
+                                                Padding="6,4.5"
+                                                Margin="0,0,3,0"
+                                                FontSize="9.8"
+                                                ToolTip="Tạo biểu tượng mở nhanh Âm Lịch Desktop ngoài màn hình chính"
+                                                Click="CreateShortcut_Click">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE718;" FontSize="10.5" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Tạo shortcut" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button x:Name="CheckUpdateBtn"
+                                                Style="{StaticResource SettingsChoiceBtnStyle}"
+                                                Padding="6,4.5"
+                                                Margin="3,0,0,0"
+                                                FontSize="9.8"
+                                                ToolTip="Kiểm tra phiên bản mới từ GitHub Releases"
+                                                Click="CheckUpdateNow_Click">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE895;" FontSize="10.5" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <TextBlock x:Name="CheckUpdateBtnText" Text="Cập nhật" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+                                    <TextBlock x:Name="UpdateCheckStatusText"
+                                               Visibility="Collapsed"
+                                               FontSize="9.4"
+                                               Foreground="{DynamicResource HoangDaoBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -671,8 +699,9 @@
                                     FontSize="11"
                                     Click="ResetPosition_Click"/>
 
-                            <TextBlock Grid.Column="1"
-                                       Text="Tác giả: hophuonglam@outlook.com"
+                            <TextBlock x:Name="AuthorVersionText"
+                                       Grid.Column="1"
+                                       Text="v2.5.0 · Tác giả: hophuonglam@outlook.com"
                                        FontSize="10.2"
                                        Foreground="{DynamicResource TextMutedBrush}"
                                        HorizontalAlignment="Center"

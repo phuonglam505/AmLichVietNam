@@ -248,6 +248,8 @@ public partial class SettingsWindow : Window
         Win11WidgetOnlyCheck.IsEnabled = true;
         Win11WidgetOnlyCheck.IsChecked = _draftWin11WidgetOnly;
         SnapEdgesCheck.IsChecked = _draftSnapEdges;
+        AutoUpdateCheck.IsChecked = settings.AutoCheckUpdates;
+        AuthorVersionText.Text = $"{UpdateService.GetCurrentVersionDisplay()} · Tác giả: hophuonglam@outlook.com";
         StartupCheck.IsChecked = _draftStartup;
         DesktopEffectsCheck.IsChecked = _draftEnableDesktopEffects;
         CelebrationSoundCheck.IsChecked = _draftEnableCelebrationSound;
@@ -882,6 +884,26 @@ public partial class SettingsWindow : Window
             "Tạo Shortcut Desktop",
             MessageBoxButton.OK,
             success ? MessageBoxImage.Information : MessageBoxImage.Warning);
+    }
+
+    private void AutoUpdateCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isSyncing) return;
+        _host.SetAutoCheckUpdates(AutoUpdateCheck.IsChecked == true);
+    }
+
+    private async void CheckUpdateNow_Click(object sender, RoutedEventArgs e)
+    {
+        CheckUpdateBtn.IsEnabled = false;
+        CheckUpdateBtnText.Text = "Đang kiểm tra...";
+        UpdateCheckStatusText.Text = "Đang kết nối GitHub Releases...";
+        UpdateCheckStatusText.Visibility = Visibility.Visible;
+
+        var (_, hasUpdate, msg) = await _host.CheckForUpdatesAsync(manualTrigger: true);
+        CheckUpdateBtn.IsEnabled = true;
+        CheckUpdateBtnText.Text = "Cập nhật";
+        UpdateCheckStatusText.Text = msg;
+        if (hasUpdate) UpdateCheckStatusText.Visibility = Visibility.Collapsed;
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();

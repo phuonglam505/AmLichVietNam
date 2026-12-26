@@ -180,6 +180,8 @@ public sealed class AppSettings
     public ReminderAlertPosition ReminderAlertPosition { get; set; } = ReminderAlertPosition.CenterScreen;
     public bool SnapToScreenEdges { get; set; } = true;
     public bool StartWithWindows { get; set; } = false;
+    public bool AutoCheckUpdates { get; set; } = true;
+    public string? SkippedUpdateVersion { get; set; }
     public WidgetLayerMode LayerMode { get; set; } = WidgetLayerMode.DesktopBottom;
     public WidgetTheme Theme { get; set; } = WidgetTheme.DarkGlass;
 

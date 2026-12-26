@@ -15,7 +15,7 @@
     <RootNamespace>AmLichDesktop</RootNamespace>
     <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>2.4.1</Version>
+    <Version>2.5.0</Version>
     <Product>Âm Lịch Desktop</Product>
     <Authors>hophuonglam@outlook.com</Authors>
     <Company>hophuonglam@outlook.com</Company>

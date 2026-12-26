@@ -42,7 +42,9 @@ public partial class MainWindow : Window
     private SettingsWindow? _settingsWindow;
     private DateLookupWindow? _lookupWindow;
     private UbuntuCelebrationOverlay? _celebrationOverlay;
+    private UpdatePromptWindow? _updatePromptWindow;
     private string? _lastAutoCelebrationSlotKey;
+    private DateTime _lastAutoUpdateCheckUtc = DateTime.MinValue;
 
     private int _activeBackgroundIndex = 1;
     private int _loadedBackgroundIndex = -1;
@@ -234,6 +236,9 @@ public partial class MainWindow : Window
             var settingsItem = new NativeMenuItem("Cài đặt...");
             settingsItem.Click += (_, _) => OpenSettingsWindow();
 
+            var updateItem = new NativeMenuItem("Kiểm tra cập nhật...");
+            updateItem.Click += (_, _) => _ = CheckForUpdatesAsync(manualTrigger: true);
+
             var exitItem = new NativeMenuItem("Thoát Âm Lịch");
             exitItem.Click += (_, _) => ExitApplication();
 
@@ -244,6 +249,7 @@ public partial class MainWindow : Window
             menu.Add(effectsRoot);
             menu.Add(_trayDndItem);
             menu.Add(settingsItem);
+            menu.Add(updateItem);
             menu.Add(new NativeMenuItemSeparator());
             menu.Add(exitItem);
 
@@ -273,6 +279,10 @@ public partial class MainWindow : Window
         SetupTrayIcon();
         CheckDueReminders();
         CheckAutoCelebrationSchedule();
+        if (_settings.AutoCheckUpdates)
+        {
+            DispatcherTimer.RunOnce(() => _ = CheckForUpdatesAsync(manualTrigger: false), TimeSpan.FromSeconds(15));
+        }
         if (ModeUsesWeather(_settings.DisplayMode))
         {
             _ = RefreshWeatherAsync(forceResolveLocation: false);
@@ -297,6 +307,7 @@ public partial class MainWindow : Window
         _weatherCts?.Dispose();
         _settingsWindow?.Close();
         _lookupWindow?.Close();
+        _updatePromptWindow?.Close();
         StopDesktopCelebration();
         foreach (var alert in _activeAlerts.ToList()) alert.ForceClose();
         _activeAlerts.Clear();
@@ -1052,6 +1063,10 @@ public partial class MainWindow : Window
 
         if (DateTime.Today != _currentToday)
         {
+            if (_settings.AutoCheckUpdates && (DateTime.UtcNow - _lastAutoUpdateCheckUtc).TotalHours >= 20)
+            {
+                _ = CheckForUpdatesAsync(manualTrigger: false);
+            }
             bool wasOnOld = _selectedDate.Date == _currentToday.Date;
             _currentToday = DateTime.Today;
             _cachedTodayLunar = LunarCalendarEngine.GetLunarDate(_currentToday);
@@ -2148,6 +2163,50 @@ public partial class MainWindow : Window
         _lastAutoCelebrationSlotKey = slotKey;
         TriggerDesktopCelebration(mode, 18.0);
     }
+
+    public void SetAutoCheckUpdates(bool enable)
+    {
+        _settings.AutoCheckUpdates = enable;
+        LinuxSettingsService.Save(_settings);
+    }
+
+    public async Task<(bool Success, bool HasUpdate, string Message)> CheckForUpdatesAsync(bool manualTrigger)
+    {
+        if (!manualTrigger && (!_settings.AutoCheckUpdates || _settings.DoNotDisturbMode))
+            return (true, false, string.Empty);
+
+        _lastAutoUpdateCheckUtc = DateTime.UtcNow;
+        var (ok, update, msg) = await UpdateService.CheckForUpdateAsync();
+        if (!ok || update is null) return (ok, false, msg);
+
+        if (!manualTrigger &&
+            string.Equals(_settings.SkippedUpdateVersion, update.TagName, StringComparison.OrdinalIgnoreCase))
+        {
+            return (true, false, $"Đã bỏ qua phiên bản {update.TagName}.");
+        }
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_updatePromptWindow is not null)
+            {
+                _updatePromptWindow.Activate();
+                return;
+            }
+            _updatePromptWindow = new UpdatePromptWindow(update, skippedTag =>
+            {
+                _settings.SkippedUpdateVersion = skippedTag;
+                LinuxSettingsService.Save(_settings);
+            })
+            {
+                FontFamily = FontFamily
+            };
+            _updatePromptWindow.Closed += (_, _) => _updatePromptWindow = null;
+            _updatePromptWindow.Show();
+        });
+        return (true, true, msg);
+    }
+
+    private void CheckUpdates_Click(object? s, RoutedEventArgs e) => _ = CheckForUpdatesAsync(manualTrigger: true);
 
     private void TriggerTetEffect_Click(object? s, RoutedEventArgs e) => TriggerDesktopCelebration(UbuntuCelebrationMode.TetFireworks, 18.0);
     private void Trigger30AprilEffect_Click(object? s, RoutedEventArgs e) => TriggerDesktopCelebration(UbuntuCelebrationMode.Reunification30AprilFireworks, 18.0);

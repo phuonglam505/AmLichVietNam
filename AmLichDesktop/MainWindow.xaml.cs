@@ -968,6 +968,7 @@ public partial class MainWindow : Window
         });
         _trayService.TriggerCelebrationRequested += mode => Dispatcher.Invoke(() => TriggerDesktopCelebration(mode, 18.0));
         _trayService.StopCelebrationRequested += () => Dispatcher.Invoke(() => StopDesktopCelebration(smooth: true));
+        _trayService.CheckForUpdatesRequested += () => Dispatcher.Invoke(() => _ = CheckForUpdatesAsync(manualTrigger: true));
         _trayService.ResetPositionRequested += () => Dispatcher.Invoke(() =>
         {
             if (!IsVisible) ShowWidget();
@@ -1022,6 +1023,9 @@ public partial class MainWindow : Window
             0,
             Win32Helper.WinEventOutOfContext);
     }
+
+    private UpdatePromptWindow? _updatePromptWindow;
+    private DateTime _lastAutoUpdateCheckUtc = DateTime.MinValue;
 
     private bool _isSettingsPreviewActive;
 
@@ -1098,6 +1102,12 @@ public partial class MainWindow : Window
 
         // Trigger full-screen holiday effect only during culturally appropriate hours (Tết, 30/4, 2/9, Trung Thu, Giáng Sinh)
         CheckAutoCelebrationSchedule();
+
+        // Silent background update check 15 seconds after launch (zero startup slowdown)
+        if (_settings.AutoCheckUpdates)
+        {
+            _ = Task.Delay(15000).ContinueWith(_ => Dispatcher.BeginInvoke(() => _ = CheckForUpdatesAsync(manualTrigger: false)));
+        }
 
         // Trim one-time startup XAML/JIT working-set pages once UI has settled
         _ = Task.Delay(2500).ContinueWith(_ => Dispatcher.BeginInvoke(Win32Helper.TrimWorkingSet));
@@ -1287,6 +1297,10 @@ public partial class MainWindow : Window
 
         if (DateTime.Today != _currentToday)
         {
+            if (_settings.AutoCheckUpdates && (DateTime.UtcNow - _lastAutoUpdateCheckUtc).TotalHours >= 20)
+            {
+                _ = CheckForUpdatesAsync(manualTrigger: false);
+            }
             bool wasOnOldToday = _selectedDate.Date == _currentToday.Date;
             _currentToday = DateTime.Today;
             LunarDate todayLunar = GetCachedTodayLunar();
@@ -3110,6 +3124,75 @@ public partial class MainWindow : Window
         SettingsService.Save(_settings);
         ApplySettingsToUi();
     }
+
+    public void SetAutoCheckUpdates(bool enable)
+    {
+        _settings.AutoCheckUpdates = enable;
+        SettingsService.Save(_settings);
+    }
+
+    public async Task<(bool Success, bool HasUpdate, string Message)> CheckForUpdatesAsync(bool manualTrigger)
+    {
+        if (!manualTrigger && (!_settings.AutoCheckUpdates || _settings.DoNotDisturbMode))
+        {
+            return (true, false, string.Empty);
+        }
+
+        _lastAutoUpdateCheckUtc = DateTime.UtcNow;
+        bool isMsix = SettingsService.TryGetCurrentPackageFamilyName(out string pfn);
+        var (ok, update, msg) = await UpdateService.CheckForUpdateAsync(
+            isWindowsMsix: isMsix,
+            msixPackageFamilyName: isMsix ? pfn : null);
+
+        if (!ok || update is null)
+        {
+            if (manualTrigger && _settingsWindow is null)
+            {
+                System.Windows.MessageBox.Show(
+                    msg,
+                    "Kiểm tra cập nhật · Âm Lịch Việt Nam",
+                    MessageBoxButton.OK,
+                    ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
+            return (ok, false, msg);
+        }
+
+        if (!manualTrigger &&
+            string.Equals(_settings.SkippedUpdateVersion, update.TagName, StringComparison.OrdinalIgnoreCase))
+        {
+            return (true, false, $"Đã bỏ qua phiên bản {update.TagName}.");
+        }
+
+        Dispatcher.Invoke(() => ShowUpdatePromptWindow(update));
+        return (true, true, msg);
+    }
+
+    private void ShowUpdatePromptWindow(AppUpdateInfo update)
+    {
+        if (_updatePromptWindow is { IsLoaded: true })
+        {
+            _updatePromptWindow.Activate();
+            return;
+        }
+
+        _updatePromptWindow = new UpdatePromptWindow(
+            update,
+            onSkipVersion: skippedTag =>
+            {
+                _settings.SkippedUpdateVersion = skippedTag;
+                SettingsService.Save(_settings);
+            },
+            onRequestRestartExit: ExitApplication)
+        {
+            FontFamily = FontFamily
+        };
+        _updatePromptWindow.Closed += (_, _) => _updatePromptWindow = null;
+        _updatePromptWindow.Show();
+        _updatePromptWindow.Activate();
+    }
+
+    private void MenuCheckUpdates_Click(object sender, RoutedEventArgs e) =>
+        _ = CheckForUpdatesAsync(manualTrigger: true);
 
     private void SetStartup(bool enable)
     {

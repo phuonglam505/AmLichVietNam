@@ -414,5 +414,39 @@ AssertEqual("StartupApproved 0x03 is disabled", true,
 AssertEqual("StartupApproved null is enabled", false,
     SettingsService.IsStartupApprovedBytesDisabled(null));
 
+// 15. Cross-Platform Auto-Updater (SemVer, Asset Selection, Binary Verification)
+AssertEqual("Parse v2.5.0 tag", true, UpdateService.TryParseVersionTag("v2.5.0", out var v250));
+AssertEqual("Parse v2.10.1-beta tag", true, UpdateService.TryParseVersionTag("v2.10.1-beta", out var v2101));
+AssertEqual("IsNewer v2.10.1 > v2.5.0", true, UpdateService.IsNewerVersion(v2101, v250));
+AssertEqual("IsNewer v2.5.0 > v2.5.0 is false", false, UpdateService.IsNewerVersion(v250, v250));
+var sampleAssets = new List<ReleaseAssetInfo>
+{
+    new("AmLichVietNam-2.6.0-Windows-x64.exe", "https://example.com/win.exe", 5_000_000),
+    new("AmLichVietNam-2.6.0-Windows-Standalone-x64.exe", "https://example.com/win-standalone.exe", 160_000_000),
+    new("AmLichVietNam-2.6.0-Ubuntu-amd64.deb", "https://example.com/ubuntu.deb", 45_000_000)
+};
+AssertEqual("SelectBestAsset Linux picks .deb", "AmLichVietNam-2.6.0-Ubuntu-amd64.deb",
+    UpdateService.SelectBestAsset(sampleAssets, isLinux: true, preferWindowsStandalone: false)?.Name);
+AssertEqual("SelectBestAsset Windows compact picks light .exe", "AmLichVietNam-2.6.0-Windows-x64.exe",
+    UpdateService.SelectBestAsset(sampleAssets, isLinux: false, preferWindowsStandalone: false)?.Name);
+AssertEqual("SelectBestAsset Windows standalone picks standalone .exe", "AmLichVietNam-2.6.0-Windows-Standalone-x64.exe",
+    UpdateService.SelectBestAsset(sampleAssets, isLinux: false, preferWindowsStandalone: true)?.Name);
+
+string mockGhJson = """
+{
+  "tag_name": "v2.6.0",
+  "name": "Am Lich v2.6.0",
+  "body": "Test release notes",
+  "html_url": "https://github.com/phuonglam505/AmLichVietNam/releases/tag/v2.6.0",
+  "published_at": "2026-12-26T00:00:00Z",
+  "assets": [
+    { "name": "AmLichVietNam-2.6.0-Ubuntu-amd64.deb", "browser_download_url": "https://example.com/u.deb", "size": 45000000 }
+  ]
+}
+""";
+var parsedUpdate = UpdateService.ParseGitHubReleaseJson(mockGhJson, isLinux: true, preferWindowsStandalone: false);
+AssertEqual("ParseGitHubReleaseJson tag", "v2.6.0", parsedUpdate?.TagName);
+AssertEqual("ParseGitHubReleaseJson asset", "AmLichVietNam-2.6.0-Ubuntu-amd64.deb", parsedUpdate?.RecommendedAsset?.Name);
+
 Console.WriteLine($"\nSummary: {passed} passed, {failed} failed.");
 return failed == 0 ? 0 : 1;

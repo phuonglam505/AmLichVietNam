@@ -66,7 +66,7 @@
                         <Border CornerRadius="6" ClipToBounds="True" Width="22" Height="22" BorderBrush="#66FBBF24" BorderThickness="1">
                             <Image Source="avares://AmLichUbuntu/Assets/app-logo.png" Width="22" Height="22" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                         </Border>
-                        <TextBlock Text="CÀI ĐẶT ÂM LỊCH (UBUNTU v2.4.1)" FontSize="11.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="CÀI ĐẶT ÂM LỊCH (UBUNTU v2.5)" FontSize="11.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
                         <TextBlock Text="· Xem trước trực tiếp" FontSize="9.8" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Button Grid.Column="1" Width="26" Height="26" Padding="0" Background="Transparent" BorderThickness="0" Click="CloseButton_Click">
@@ -288,6 +288,7 @@
                                     <Button x:Name="LayerTopBtn" Content="Luôn trên cùng" Classes="choice" Margin="3,0,0,0" Click="LayerTop_Click"/>
                                 </UniformGrid>
                                 <CheckBox x:Name="StartupCheck" Content="Tự động khởi động cùng Ubuntu" FontSize="10.2" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <CheckBox x:Name="AutoUpdateCheck" Content="Tự động kiểm tra bản cập nhật mới" FontSize="9.8" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="AutoUpdateCheck_Changed"/>
                                 <CheckBox x:Name="DesktopEffectsCheck" Content="Hiệu ứng toàn màn hình dịp Tết, 30/4, Trung Thu &amp; Noel" FontSize="9.8" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="DesktopEffectsCheck_Changed"/>
                                 <Grid ColumnDefinitions="Auto,6,*,Auto">
                                     <CheckBox x:Name="CelebrationSoundCheck" Grid.Column="0" Content="Âm thanh lễ hội" FontSize="9.6" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="CelebrationSoundCheck_Changed"/>
@@ -301,16 +302,21 @@
                                     <Button Content="Noel" Classes="choice" FontSize="9.2" Padding="2,3" Margin="1,0,1,0" Click="PreviewChristmasEffect_Click"/>
                                     <Button Content="Dừng" Classes="choice" FontSize="9.2" Padding="2,3" Margin="2,0,0,0" Click="StopEffects_Click"/>
                                 </UniformGrid>
-                                <Button Classes="choice" Padding="8,4.5" Click="CreateShortcut_Click">
-                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Viewbox Width="12.5" Height="12.5">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M 12,17 L 12,22 M 5,17 L 19,17 L 17,12 L 17,6 L 18.5,4 L 5.5,4 L 7,6 L 7,12 Z" Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock Text="Tạo shortcut vào Menu &amp; Desktop Ubuntu" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
+                                <UniformGrid Columns="2">
+                                    <Button Classes="choice" Padding="6,4.5" Margin="0,0,3,0" Click="CreateShortcut_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Viewbox Width="12" Height="12">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Data="M 12,17 L 12,22 M 5,17 L 19,17 L 17,12 L 17,6 L 18.5,4 L 5.5,4 L 7,6 L 7,12 Z" Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"/>
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Text="Tạo shortcut" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="CheckUpdateBtn" Classes="choice" Padding="6,4.5" Margin="3,0,0,0" Click="CheckUpdateNow_Click">
+                                        <TextBlock x:Name="CheckUpdateBtnText" Text="Kiểm tra cập nhật" VerticalAlignment="Center"/>
+                                    </Button>
+                                </UniformGrid>
                                 <UniformGrid Columns="2">
                                     <Button Content="Sao lưu (.json)" Classes="choice" Margin="0,0,3,0" ToolTip.Tip="Xuất toàn bộ cài đặt và lịch nhắc việc ra 1 file JSON (dùng chung được giữa Windows &amp; Ubuntu)" Click="ExportBackup_Click"/>
                                     <Button Content="Khôi phục (.json)" Classes="choice" Margin="3,0,0,0" ToolTip.Tip="Khôi phục cài đặt và nhắc việc từ file sao lưu" Click="ImportBackup_Click"/>
@@ -325,7 +331,7 @@
                 <Border BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="0,1,0,0" Padding="0,7,0,0">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <Button Grid.Column="0" Content="Đặt lại vị trí" Classes="choice" Width="104" Padding="8,5" Click="ResetPosition_Click"/>
-                        <TextBlock Grid.Column="1" Text="Tác giả: hophuonglam@outlook.com" FontSize="9.8" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="AuthorVersionText" Grid.Column="1" Text="v2.5.0 · Tác giả: hophuonglam@outlook.com" FontSize="9.8" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         <Button Grid.Column="2" Content="Áp dụng" Classes="choice" Width="96" Padding="14,5" Background="{DynamicResource TodayBgBrush}" Foreground="{DynamicResource TodayTextBrush}" Click="ApplyButton_Click"/>
                     </Grid>
                 </Border>

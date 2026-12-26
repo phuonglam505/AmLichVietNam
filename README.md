@@ -11,12 +11,12 @@
 ### Cài đặt mới (1 lệnh duy nhất)
 Mở **Terminal** (`Ctrl + Alt + T`) và dán lệnh sau để tải trực tiếp gói `.deb` mới nhất từ GitHub và cài đặt:
 ```bash
-curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.4.1/AmLichVietNam-2.4.1-Ubuntu-amd64.deb && sudo apt install -y /tmp/amlich.deb && rm -f /tmp/amlich.deb
+curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.5.0/AmLichVietNam-2.5.0-Ubuntu-amd64.deb && sudo apt install -y /tmp/amlich.deb && rm -f /tmp/amlich.deb
 ```
 
 *(Hoặc nếu bạn đã tải sẵn file `.deb` từ mục [Releases](https://github.com/phuonglam505/AmLichVietNam/releases/latest) về thư mục `Downloads`:)*
 ```bash
-sudo apt install ~/Downloads/AmLichVietNam-2.4.1-Ubuntu-amd64.deb
+sudo apt install ~/Downloads/AmLichVietNam-2.5.0-Ubuntu-amd64.deb
 ```
 
 Sau khi cài đặt xong, mở **Âm Lịch Việt Nam** trong Menu ứng dụng (*Show Apps*) hoặc khởi chạy từ Terminal:
@@ -35,12 +35,12 @@ amlich-vietnam &
 Lệnh dưới đây sẽ tự động đóng bản đang chạy (nếu có), tải bản mới nhất về và cài đè lên bản cũ — **giữ nguyên 100% cài đặt giao diện, vị trí lịch và dữ liệu nhắc việc của bạn**:
 ```bash
 pkill -f AmLichUbuntu 2>/dev/null || true
-curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.4.1/AmLichVietNam-2.4.1-Ubuntu-amd64.deb && sudo apt install -y --reinstall /tmp/amlich.deb && rm -f /tmp/amlich.deb
+curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.5.0/AmLichVietNam-2.5.0-Ubuntu-amd64.deb && sudo apt install -y --reinstall /tmp/amlich.deb && rm -f /tmp/amlich.deb
 ```
 *(Nếu đã tải sẵn file `.deb` vào `Downloads`, chỉ cần chạy:)*
 ```bash
 pkill -f AmLichUbuntu 2>/dev/null || true
-sudo apt install --reinstall ~/Downloads/AmLichVietNam-2.4.1-Ubuntu-amd64.deb
+sudo apt install --reinstall ~/Downloads/AmLichVietNam-2.5.0-Ubuntu-amd64.deb
 ```
 Sau khi cập nhật xong, mở lại **Âm Lịch Việt Nam** từ Menu ứng dụng hoặc gõ `amlich-vietnam &`.
 
@@ -66,13 +66,15 @@ rm -f ~/.config/autostart/amlich-desktop.desktop ~/.local/share/applications/aml
 
 ## 2. Hướng dẫn cho Windows 10 / 11 (64-bit)
 
-1. Tải file `AmLichVietNam-2.4.1-Windows-x64.exe` tại trang [Releases](https://github.com/phuonglam505/AmLichVietNam/releases/latest) *(yêu cầu .NET 9 Desktop Runtime)* hoặc cài đặt qua **Microsoft Store** (tìm **`Âm lịch - Việt Nam`**).
+1. Tải file `AmLichVietNam-2.5.0-Windows-x64.exe` tại trang [Releases](https://github.com/phuonglam505/AmLichVietNam/releases/latest) *(yêu cầu .NET 9 Desktop Runtime)* hoặc cài đặt qua **Microsoft Store** (tìm **`Âm lịch - Việt Nam`**).
 2. Nhấp đúp để chạy trực tiếp — bấm biểu tượng **Bánh răng (Cài đặt)** trên lịch để chọn hình dáng, chủ đề màu, khung viền, hình nền và bật **Tự động khởi động cùng Windows**.
 3. Để cập nhật bản rời `.exe`: chọn **Thoát** ở khay hệ thống (System Tray), sau đó chép đè file `.exe` mới (dữ liệu `settings.json` và `reminders.json` được giữ nguyên).
 
 ---
 
-## 3. Tính năng nổi bật (v2.4.1)
+## 3. Tính năng nổi bật (v2.5.0)
+
+- **Tự động kiểm tra & cập nhật phiên bản mới (Windows + Ubuntu):** Tự kiểm tra bản mới qua GitHub Releases sau khi mở ứng dụng, hiển thị ghi chú phát hành, thanh tiến trình tải và tự động cài đặt/khởi động lại trong 1 chạm (hỗ trợ cả mở Microsoft Store cho bản MSIX và cài `.deb` tự động trên Ubuntu).
 
 - **4 hình dáng lịch:** Chữ nhật Đứng, Bát giác 8 cạnh, Ngang 2 cột cân đối, và **Hình Tròn tích hợp đồng hồ kim giờ/phút & số La Mã mờ**.
 - **4 chế độ hiển thị:** Gọn, Hoàng đạo (Mệnh ngày, Giờ tốt, Tuổi xung), Thời tiết, và Đầy đủ (kèm lịch tháng mở rộng).

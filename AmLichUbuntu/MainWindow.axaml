@@ -89,6 +89,7 @@
                         <MenuItem x:Name="CtxLockItem" Header="Khóa vị trí kéo thả" Click="LockButton_Click"/>
                         <Separator/>
                         <MenuItem Header="Cài đặt lịch, hình dáng &amp; thời tiết..." Click="SettingsButton_Click"/>
+                        <MenuItem Header="Kiểm tra cập nhật..." Click="CheckUpdates_Click"/>
                         <MenuItem Header="Ẩn xuống khay hệ thống" Click="HideButton_Click"/>
                         <MenuItem Header="Thoát Âm Lịch" Click="ExitMenu_Click"/>
                     </ContextMenu>

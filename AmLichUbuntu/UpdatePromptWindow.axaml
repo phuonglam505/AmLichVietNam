@@ -1,0 +1,146 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AmLichUbuntu.UpdatePromptWindow"
+        Title="Cập nhật · Âm Lịch Việt Nam"
+        Icon="avares://AmLichUbuntu/Assets/app-logo.png"
+        Width="448"
+        SizeToContent="Height"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Border Margin="10"
+            Background="{DynamicResource WidgetBgBrush}"
+            BorderBrush="{DynamicResource AccentGoldBrush}"
+            BorderThickness="1.3"
+            CornerRadius="16"
+            BoxShadow="0 8 24 0 #66000000">
+        <StackPanel>
+            <!-- Draggable Header -->
+            <Border Background="{DynamicResource HeaderBgBrush}"
+                    CornerRadius="15,15,0,0"
+                    Padding="14,9,10,9"
+                    PointerPressed="TitleBar_PointerPressed">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Border CornerRadius="6" ClipToBounds="True" Width="22" Height="22">
+                            <Image Source="avares://AmLichUbuntu/Assets/app-logo.png" Width="22" Height="22"/>
+                        </Border>
+                        <TextBlock Text="CÓ PHIÊN BẢN MỚI · ÂM LỊCH VIỆT NAM"
+                                   FontSize="11.2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentGoldBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Width="26" Height="26" Padding="0" Background="Transparent" BorderThickness="0" Click="Later_Click">
+                        <Viewbox Width="13" Height="13">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M 6.5,6.5 L 17.5,17.5 M 17.5,6.5 L 6.5,17.5" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="2.1" StrokeLineCap="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <StackPanel Margin="14,12,14,14" Spacing="9">
+                <!-- Version Card -->
+                <Border Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="{DynamicResource AccentGoldBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="11,8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Name="VersionSummaryText"
+                                       Text="v2.5.0 → v2.6.0"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentGoldBrush}"/>
+                            <TextBlock x:Name="ReleaseTitleText"
+                                       FontSize="10.4"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <TextBlock x:Name="AssetSizeText"
+                                   Grid.Column="1"
+                                   FontSize="9.8"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Top"/>
+                    </Grid>
+                </Border>
+
+                <!-- Release Notes -->
+                <Border Background="{DynamicResource WidgetCardBrush}"
+                        BorderBrush="{DynamicResource GridLineBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,8">
+                    <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="ReleaseNotesText"
+                                   FontSize="10.2"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"/>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Progress -->
+                <StackPanel x:Name="ProgressPanel" IsVisible="False" Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock x:Name="StatusText" Text="Đang tải gói .deb..." FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="ProgressPctText" Grid.Column="1" Text="0%" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                    </Grid>
+                    <ProgressBar x:Name="DownloadProgressBar" Height="7" Minimum="0" Maximum="100" Foreground="{DynamicResource AccentGoldBrush}"/>
+                </StackPanel>
+
+                <TextBlock x:Name="ErrorStatusText"
+                           IsVisible="False"
+                           FontSize="10"
+                           Foreground="{DynamicResource SundayBrush}"
+                           TextWrapping="Wrap"/>
+
+                <!-- Actions -->
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Button x:Name="SkipBtn"
+                            Grid.Column="0"
+                            Content="Bỏ qua bản này"
+                            Background="Transparent"
+                            Foreground="{DynamicResource TextMutedBrush}"
+                            BorderThickness="0"
+                            FontSize="10.2"
+                            Padding="4,5"
+                            Click="SkipVersion_Click"/>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7">
+                        <Button x:Name="LaterBtn"
+                                Content="Để sau"
+                                Background="{DynamicResource HeaderBgBrush}"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                BorderBrush="{DynamicResource WidgetBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,5"
+                                FontSize="10.5"
+                                FontWeight="SemiBold"
+                                Click="Later_Click"/>
+                        <Button x:Name="UpdateNowBtn"
+                                Content="Cập nhật ngay"
+                                Background="{DynamicResource TodayBgBrush}"
+                                Foreground="{DynamicResource TodayTextBrush}"
+                                BorderBrush="{DynamicResource AccentGoldBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="15,5"
+                                FontSize="10.6"
+                                FontWeight="Bold"
+                                Click="UpdateNow_Click"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

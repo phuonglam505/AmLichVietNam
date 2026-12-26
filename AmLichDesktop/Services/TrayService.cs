@@ -37,6 +37,7 @@ public sealed class TrayService : IDisposable
     public event Action<double>? OpacityRequested;
     public event Action? ToggleStartupRequested;
     public event Action? CreateDesktopShortcutRequested;
+    public event Action? CheckForUpdatesRequested;
     public event Action<DesktopCelebrationMode>? TriggerCelebrationRequested;
     public event Action? StopCelebrationRequested;
     public event Action? ResetPositionRequested;
@@ -92,6 +93,7 @@ public sealed class TrayService : IDisposable
 
         _startupItem = new Forms.ToolStripMenuItem("Khởi động cùng Windows", null, (_, _) => ToggleStartupRequested?.Invoke());
         var shortcutItem = new Forms.ToolStripMenuItem("Tạo shortcut ngoài Desktop", null, (_, _) => CreateDesktopShortcutRequested?.Invoke());
+        var checkUpdateItem = new Forms.ToolStripMenuItem("Kiểm tra cập nhật...", null, (_, _) => CheckForUpdatesRequested?.Invoke());
         var resetPosItem = new Forms.ToolStripMenuItem("Đặt lại vị trí mặc định", null, (_, _) => ResetPositionRequested?.Invoke());
         var exitItem = new Forms.ToolStripMenuItem("Thoát Âm Lịch Desktop", null, (_, _) => ExitRequested?.Invoke());
 
@@ -111,6 +113,7 @@ public sealed class TrayService : IDisposable
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(_startupItem);
         menu.Items.Add(shortcutItem);
+        menu.Items.Add(checkUpdateItem);
         menu.Items.Add(resetPosItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(exitItem);
