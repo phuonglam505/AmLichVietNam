@@ -153,7 +153,16 @@ public enum WidgetShapeStyle
     HorizontalWide,
 
     /// <summary>Tròn (Huy chương / Mặt trống): Đồng hồ &amp; lịch Âm Dương hình tròn độc đáo</summary>
-    CircularMedallion
+    CircularMedallion,
+
+    /// <summary>Lịch Xé Bloc Truyền Thống: Gáy đỏ đinh vàng, câu ca dao mỗi ngày &amp; hiệu ứng lật tờ</summary>
+    TearOffBloc,
+
+    /// <summary>Cuốn Thư Dọc: Trục tranh thư pháp mảnh gọn sát mép màn hình</summary>
+    VerticalScroll,
+
+    /// <summary>Tuần Trăng Âm Lịch: Mô phỏng pha Mặt Trăng thiên văn thực tế theo ngày Âm</summary>
+    MoonPhase
 }
 
 public sealed class AppSettings
@@ -172,6 +181,7 @@ public sealed class AppSettings
     public double CelebrationVolume { get; set; } = 0.65;
     public bool DoNotDisturbMode { get; set; } = false;
     public bool IsPositionLocked { get; set; } = false;
+    public bool ShowDailyProverb { get; set; } = true;
     public bool Win11WidgetOnlyMode { get; set; } = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
     public WidgetDisplayMode DisplayMode { get; set; } = WidgetDisplayMode.FullCalendar;
     public bool IsBlocMonthExpanded { get; set; } = true;

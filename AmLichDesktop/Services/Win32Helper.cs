@@ -477,11 +477,19 @@ public static class Win32Helper
         SetWindowPos(hwnd, HwndTopMost, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
     }
 
+    /// <summary>
+    /// Locks the desktop widget's Z-order during click activation and content resizes
+    /// (by asserting SWP_NOZORDER) so it neither jumps over foreground apps nor dips
+    /// beneath the desktop wallpaper and bounces back.
+    /// </summary>
     public static void ForceBottomInWindowPosChanging(IntPtr lParam)
     {
         var pos = Marshal.PtrToStructure<WindowPos>(lParam);
-        pos.HwndInsertAfter = HwndBottom;
-        pos.Flags &= ~SwpNoZOrder;
+        if ((pos.Flags & SwpNoZOrder) != 0)
+        {
+            return;
+        }
+        pos.Flags |= SwpNoZOrder;
         Marshal.StructureToPtr(pos, lParam, fDeleteOld: true);
     }
 

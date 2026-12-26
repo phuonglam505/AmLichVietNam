@@ -122,7 +122,7 @@ public static class LunarCalendarEngine
         return (day, month, year);
     }
 
-    private static double NewMoon(int k)
+    internal static double NewMoon(int k)
     {
         double t = k / 1236.85;
         double t2 = t * t;

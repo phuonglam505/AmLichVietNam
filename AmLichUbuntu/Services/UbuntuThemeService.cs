@@ -158,32 +158,32 @@ public static class UbuntuThemeService
                 break;
 
             case WidgetTheme.MistySky:
-                SetGradient(resources, "WidgetBgBrush", "#FAF5FAFF", "#F5E8F2FC");
-                SetSolid(resources, "SubCardBgBrush", "#FDFFFFFF");
-                SetSolid(resources, "SubCardBorderBrush", "#221D4ED8");
-                SetSolid(resources, "WidgetCardBrush", "#F2EFF6FF");
-                SetSolid(resources, "WidgetBorderBrush", "#362563EB");
-                SetSolid(resources, "GridLineBrush", "#181E3A8A");
-                SetSolid(resources, "HeaderBgBrush", "#102563EB");
-                SetSolid(resources, "TextPrimaryBrush", "#FF0F172A");
-                SetSolid(resources, "TextSecondaryBrush", "#FF334155");
-                SetSolid(resources, "TextMutedBrush", "#FF64748B");
-                SetSolid(resources, "BigSolarNumBrush", "#FF1D4ED8");
-                SetSolid(resources, "BigLunarNumBrush", "#FFC81E1E");
-                SetSolid(resources, "AccentBrush", "#FF2563EB");
-                SetSolid(resources, "AccentSoftBrush", "#182563EB");
-                SetSolid(resources, "AccentGoldBrush", "#FF1D4ED8");
-                SetSolid(resources, "SundayBrush", "#FFDC2626");
-                SetSolid(resources, "HoangDaoBrush", "#FF059669");
+                SetGradient(resources, "WidgetBgBrush", "#FAF9FCFE", "#F4EAEFF5");
+                SetSolid(resources, "SubCardBgBrush", "#FEFFFFFF");
+                SetSolid(resources, "SubCardBorderBrush", "#202C5268");
+                SetSolid(resources, "WidgetCardBrush", "#F2F0F5F9");
+                SetSolid(resources, "WidgetBorderBrush", "#3434627A");
+                SetSolid(resources, "GridLineBrush", "#16244154");
+                SetSolid(resources, "HeaderBgBrush", "#1034627A");
+                SetSolid(resources, "TextPrimaryBrush", "#FF152534");
+                SetSolid(resources, "TextSecondaryBrush", "#FF435B70");
+                SetSolid(resources, "TextMutedBrush", "#FF6D8296");
+                SetSolid(resources, "BigSolarNumBrush", "#FF1D3E58");
+                SetSolid(resources, "BigLunarNumBrush", "#FFB83737");
+                SetSolid(resources, "AccentBrush", "#FF2C6B82");
+                SetSolid(resources, "AccentSoftBrush", "#182C6B82");
+                SetSolid(resources, "AccentGoldBrush", "#FF245E73");
+                SetSolid(resources, "SundayBrush", "#FFC03939");
+                SetSolid(resources, "HoangDaoBrush", "#FF0F766E");
                 SetSolid(resources, "HacDaoBrush", "#FF64748B");
-                SetSolid(resources, "TodayBgBrush", "#FF2563EB");
-                SetSolid(resources, "TodayCellBgBrush", "#283B82F6");
-                SetSolid(resources, "CellSelectedBrush", "#242563EB");
+                SetSolid(resources, "TodayBgBrush", "#FF28647A");
+                SetSolid(resources, "TodayCellBgBrush", "#243B7C96");
+                SetSolid(resources, "CellSelectedBrush", "#242C6B82");
                 SetSolid(resources, "TodayTextBrush", "#FFFFFFFF");
-                SetSolid(resources, "ReminderBrush", "#FF0284C7");
+                SetSolid(resources, "ReminderBrush", "#FF2B7A9B");
                 SetSolid(resources, "InputBgBrush", "#FFFFFFFF");
-                SetSolid(resources, "FrameMetallicBrush", "#FF2563EB");
-                SetSolid(resources, "FrameSubtleBrush", "#622563EB");
+                SetSolid(resources, "FrameMetallicBrush", "#FF35718B");
+                SetSolid(resources, "FrameSubtleBrush", "#5835718B");
                 break;
 
             case WidgetTheme.DarkGlass:

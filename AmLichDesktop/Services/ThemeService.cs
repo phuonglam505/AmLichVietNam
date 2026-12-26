@@ -164,34 +164,34 @@ public static class ThemeService
                 break;
 
             case WidgetTheme.MistySky:
-                // Sương Mai: Airy porcelain sky-blue pearl with cobalt solar & vermilion lunar accents
-                SetGradientBrush(resources, "WidgetBgBrush", "#FAF5FAFF", "#F5E8F2FC");
-                SetBrush(resources, "SubCardBgBrush", "#FDFFFFFF");
-                SetBrush(resources, "SubCardBorderBrush", "#221D4ED8");
-                SetBrush(resources, "InnerGlowBrush", "#98FFFFFF");
-                SetBrush(resources, "WidgetCardBrush", "#F2EFF6FF");
-                SetBrush(resources, "WidgetBorderBrush", "#362563EB");
-                SetBrush(resources, "GridLineBrush", "#181E3A8A");
-                SetBrush(resources, "HeaderBgBrush", "#102563EB");
-                SetBrush(resources, "TextPrimaryBrush", "#FF0F172A");
-                SetBrush(resources, "TextSecondaryBrush", "#FF334155");
-                SetBrush(resources, "TextMutedBrush", "#FF64748B");
-                SetBrush(resources, "BigSolarNumBrush", "#FF1D4ED8");
-                SetBrush(resources, "BigLunarNumBrush", "#FFC81E1E");
-                SetBrush(resources, "AccentBrush", "#FF2563EB");
-                SetBrush(resources, "AccentSoftBrush", "#182563EB");
-                SetBrush(resources, "AccentGoldBrush", "#FF1D4ED8");
-                SetBrush(resources, "SundayBrush", "#FFDC2626");
-                SetBrush(resources, "HoangDaoBrush", "#FF059669");
+                // Sương Mai: Refined porcelain morning mist with classic slate-teal & warm vermilion accents
+                SetGradientBrush(resources, "WidgetBgBrush", "#FAF9FCFE", "#F4EAEFF5");
+                SetBrush(resources, "SubCardBgBrush", "#FEFFFFFF");
+                SetBrush(resources, "SubCardBorderBrush", "#202C5268");
+                SetBrush(resources, "InnerGlowBrush", "#9CFFFFFF");
+                SetBrush(resources, "WidgetCardBrush", "#F2F0F5F9");
+                SetBrush(resources, "WidgetBorderBrush", "#3434627A");
+                SetBrush(resources, "GridLineBrush", "#16244154");
+                SetBrush(resources, "HeaderBgBrush", "#1034627A");
+                SetBrush(resources, "TextPrimaryBrush", "#FF152534");
+                SetBrush(resources, "TextSecondaryBrush", "#FF435B70");
+                SetBrush(resources, "TextMutedBrush", "#FF6D8296");
+                SetBrush(resources, "BigSolarNumBrush", "#FF1D3E58");
+                SetBrush(resources, "BigLunarNumBrush", "#FFB83737");
+                SetBrush(resources, "AccentBrush", "#FF2C6B82");
+                SetBrush(resources, "AccentSoftBrush", "#182C6B82");
+                SetBrush(resources, "AccentGoldBrush", "#FF245E73");
+                SetBrush(resources, "SundayBrush", "#FFC03939");
+                SetBrush(resources, "HoangDaoBrush", "#FF0F766E");
                 SetBrush(resources, "HacDaoBrush", "#FF64748B");
-                SetBrush(resources, "CellHoverBrush", "#142563EB");
-                SetBrush(resources, "CellSelectedBrush", "#242563EB");
-                SetBrush(resources, "TodayBgBrush", "#FF2563EB");
-                SetBrush(resources, "TodayCellBgBrush", "#283B82F6");
+                SetBrush(resources, "CellHoverBrush", "#142C6B82");
+                SetBrush(resources, "CellSelectedBrush", "#242C6B82");
+                SetBrush(resources, "TodayBgBrush", "#FF28647A");
+                SetBrush(resources, "TodayCellBgBrush", "#243B7C96");
                 SetBrush(resources, "TodayTextBrush", "#FFFFFFFF");
-                SetBrush(resources, "ReminderBrush", "#FF0284C7");
+                SetBrush(resources, "ReminderBrush", "#FF2B7A9B");
                 SetBrush(resources, "InputBgBrush", "#FFFFFFFF");
-                SetMetallicFramePalette(resources, "#FF1E40AF", "#FF60A5FA", "#FF2563EB", "#4C2563EB", "#6093C5FD");
+                SetMetallicFramePalette(resources, "#FF23526A", "#FF8AB8CC", "#FF35718B", "#4E35718B", "#5E8AB8CC");
                 break;
 
             case WidgetTheme.DarkGlass:
@@ -361,7 +361,7 @@ public static class ThemeService
     {
         WidgetTheme.VanNienGreen => MediaColor.FromRgb(34, 139, 76),
         WidgetTheme.LightPaper => MediaColor.FromRgb(185, 28, 28),
-        WidgetTheme.MistySky => MediaColor.FromRgb(37, 99, 235),
+        WidgetTheme.MistySky => MediaColor.FromRgb(53, 113, 139),
         WidgetTheme.JadeNight => MediaColor.FromRgb(16, 185, 129),
         WidgetTheme.LacquerGold => MediaColor.FromRgb(245, 196, 81),
         WidgetTheme.TraditionalRed => MediaColor.FromRgb(245, 158, 11),

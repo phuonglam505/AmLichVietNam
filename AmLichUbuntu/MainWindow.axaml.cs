@@ -152,6 +152,7 @@ public partial class MainWindow : Window
         {
             ReminderHourCombo.Items.Add(h);
             CircleHourCombo.Items.Add(h);
+            CulturalHourCombo.Items.Add(h);
         }
 
         for (int m = 0; m < 60; m++)
@@ -159,6 +160,7 @@ public partial class MainWindow : Window
             string mm = m.ToString("00");
             ReminderMinuteCombo.Items.Add(mm);
             CircleMinuteCombo.Items.Add(mm);
+            CulturalMinuteCombo.Items.Add(mm);
         }
 
         ResetTimePickersToDefault();
@@ -170,6 +172,8 @@ public partial class MainWindow : Window
         ReminderMinuteCombo.SelectedItem = "00";
         CircleHourCombo.SelectedItem = "07";
         CircleMinuteCombo.SelectedItem = "00";
+        CulturalHourCombo.SelectedItem = "07";
+        CulturalMinuteCombo.SelectedItem = "00";
     }
 
     private static string? ReadSelectedTime(ComboBox hourCombo, ComboBox minuteCombo)
@@ -397,10 +401,19 @@ public partial class MainWindow : Window
         }, TimeSpan.FromMilliseconds(480));
     }
 
+    private int _blocProverbExtraOffset;
+    private bool _wasFestiveVisualActive;
+
+    private static bool IsCulturalShape(WidgetShapeStyle shape) =>
+        shape is WidgetShapeStyle.TearOffBloc or WidgetShapeStyle.VerticalScroll or WidgetShapeStyle.MoonPhase;
+
     private double GetExpectedCardWidth() => _settings.ShapeStyle switch
     {
         WidgetShapeStyle.HorizontalWide => 548,
         WidgetShapeStyle.CircularMedallion => 360,
+        WidgetShapeStyle.TearOffBloc => 344,
+        WidgetShapeStyle.VerticalScroll => 216,
+        WidgetShapeStyle.MoonPhase => 362,
         _ => 376
     } * GetSizeScaleFactor();
 
@@ -760,6 +773,35 @@ public partial class MainWindow : Window
         CircleDateCalIcon.Content = UbuntuIconFactory.Create(UbuntuIconKind.Calendar, 11, accent);
         CircleMiniPrevBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.ChevronLeft, 11, secondary);
         CircleMiniNextBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.ChevronRight, 11, secondary);
+
+        // Cultural shapes (TearOffBloc, VerticalScroll, MoonPhase) icons — synced to active theme palette
+        var lockKind = _settings.IsPositionLocked ? UbuntuIconKind.LockClosed : UbuntuIconKind.LockOpen;
+        var lockTint = _settings.IsPositionLocked ? accent : secondary;
+
+        BlocLookupBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Search, 12, secondary);
+        BlocLockBtn.Content = UbuntuIconFactory.Create(lockKind, 12, lockTint);
+        BlocSettingsBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Settings, 12, secondary);
+        BlocHideBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Minimize, 12, secondary);
+        BlocPrevDayBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.ChevronLeft, 14, secondary);
+        BlocNextDayBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.ChevronRight, 14, secondary);
+        BlocBellIcon.Content = UbuntuIconFactory.Create(UbuntuIconKind.Bell, 11, accent);
+
+        ScrollLookupBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Search, 12, secondary);
+        ScrollLockBtn.Content = UbuntuIconFactory.Create(lockKind, 12, lockTint);
+        ScrollSettingsBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Settings, 12, secondary);
+        ScrollHideBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Minimize, 12, secondary);
+        ScrollPrevDayBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.ChevronLeft, 12, secondary);
+        ScrollNextDayBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.ChevronRight, 12, secondary);
+        ScrollBellIcon.Content = UbuntuIconFactory.Create(UbuntuIconKind.Bell, 11, accent);
+
+        MoonLookupBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Search, 12.5, secondary);
+        MoonLockBtn.Content = UbuntuIconFactory.Create(lockKind, 12.5, lockTint);
+        MoonSettingsBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Settings, 12.5, secondary);
+        MoonHideBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Minimize, 12.5, secondary);
+        MoonPrevDayBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.ChevronLeft, 14, secondary);
+        MoonNextDayBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.ChevronRight, 14, secondary);
+        MoonBellIcon.Content = UbuntuIconFactory.Create(UbuntuIconKind.Bell, 11, accent);
+        CulturalRemCloseBtn.Content = UbuntuIconFactory.Create(UbuntuIconKind.Close, 11, secondary);
     }
 
     private void ApplyShapeGeometryAndFrame()
@@ -772,7 +814,7 @@ public partial class MainWindow : Window
         var subtle = GetWidgetBrush("FrameSubtleBrush");
         var stdBorder = GetWidgetBrush("WidgetBorderBrush");
 
-        Border[] subCards = [HeroSectionCard, VanNienInfoStrip, ClockWeatherCard, MonthlyCalendarCard, RemindersSection];
+        Border[] subCards = [HeroSectionCard, VanNienInfoStrip, ClockWeatherCard, MonthlyCalendarCard, RemindersSection, BlocLunarCard, BlocWeekStripCard, ScrollClockCard, MoonSplitCard, CulturalReminderDrawer];
 
         if (isCircular)
         {
@@ -809,9 +851,18 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Standard Vertical or Horizontal Wide rectangle
+        // Standard Vertical, Horizontal Wide, or Cultural shapes
         MainCard.Clip = null;
         ContentRootPanel.Margin = isClassic ? new Thickness(6, 7, 6, 7) : new Thickness(0);
+        CulturalShapesHost.Margin = isClassic ? new Thickness(6, 7, 6, 7) : new Thickness(0);
+
+        bool isBorderless = _settings.FrameStyle == WidgetFrameStyle.Borderless;
+        Border[] proverbCards = [MainProverbCard, BlocProverbCard, MoonProverbCard];
+        foreach (var pCard in proverbCards)
+        {
+            pCard.BorderThickness = new Thickness(isBorderless ? 0 : 0.9);
+            pCard.BorderBrush = isBorderless ? Brushes.Transparent : subtle;
+        }
 
         double outerRadius = _settings.FrameStyle switch
         {
@@ -909,28 +960,47 @@ public partial class MainWindow : Window
         CircleSolarDayText.FontWeight = numWeight;
         CircleLunarDayText.FontWeight = numWeight;
         CircleClockText.FontWeight = numWeight;
+        BlocSolarDayText.FontWeight = numWeight;
+        BlocLunarDayText.FontWeight = numWeight;
+        BlocClockText.FontWeight = numWeight;
+        ScrollSolarDayText.FontWeight = numWeight;
+        ScrollLunarDayText.FontWeight = numWeight;
+        ScrollClockText.FontWeight = numWeight;
+        MoonSolarDayText.FontWeight = numWeight;
+        MoonLunarDayText.FontWeight = numWeight;
+        MoonClockText.FontWeight = numWeight;
     }
 
     private void ApplyDisplayModeLayout()
     {
         bool isCircular = _settings.ShapeStyle == WidgetShapeStyle.CircularMedallion;
+        bool isCultural = IsCulturalShape(_settings.ShapeStyle);
         bool isWide = _settings.ShapeStyle == WidgetShapeStyle.HorizontalWide;
 
         bool isFull = _settings.DisplayMode == WidgetDisplayMode.FullCalendar;
         bool isAuspicious = _settings.DisplayMode == WidgetDisplayMode.AuspiciousInfo;
-        bool showWeather = ModeUsesWeather(_settings.DisplayMode);
+        bool showWeather = (isCircular || isCultural)
+            ? _settings.DisplayMode != WidgetDisplayMode.ClockAndReminders
+            : ModeUsesWeather(_settings.DisplayMode);
         bool showClock = _settings.DisplayMode is WidgetDisplayMode.ClockAndReminders or WidgetDisplayMode.ClockRemindersAndWeather or WidgetDisplayMode.FullCalendar;
         bool showVanNien = isFull || isAuspicious;
-        bool showMonth = !isCircular && _settings.IsBlocMonthExpanded;
+        bool showMonth = !isCircular && !isCultural && _settings.IsBlocMonthExpanded;
 
-        ContentRootPanel.IsVisible = !isCircular;
+        ContentRootPanel.IsVisible = !isCircular && !isCultural;
         CircularMedallionView.IsVisible = isCircular;
+        CulturalShapesHost.IsVisible = isCultural;
+        TearOffBlocView.IsVisible = _settings.ShapeStyle == WidgetShapeStyle.TearOffBloc;
+        VerticalScrollView.IsVisible = _settings.ShapeStyle == WidgetShapeStyle.VerticalScroll;
+        ScrollBottomRoller.IsVisible = _settings.ShapeStyle == WidgetShapeStyle.VerticalScroll;
+        MoonPhaseView.IsVisible = _settings.ShapeStyle == WidgetShapeStyle.MoonPhase;
+
         if (!isCircular && CircleReminderOverlay.IsVisible)
         {
             CircleReminderOverlay.IsVisible = false;
             CircleMiniCalendarPanel.IsVisible = false;
             CircleMainContent.IsVisible = true;
         }
+        if (!isCultural) CulturalReminderDrawer.IsVisible = false;
 
         if (isCircular)
         {
@@ -939,6 +1009,22 @@ public partial class MainWindow : Window
             CircleWeatherDivider.IsVisible = showWeather;
             CircleWeatherCapsule.IsVisible = showWeather;
             CircleTodayBtn.IsVisible = !showWeather;
+            CalendarDaysGrid.Children.Clear();
+        }
+        else if (isCultural)
+        {
+            MainCard.Width = _settings.ShapeStyle switch
+            {
+                WidgetShapeStyle.TearOffBloc => 344,
+                WidgetShapeStyle.VerticalScroll => 216,
+                _ => 362
+            };
+            MainCard.Height = double.NaN;
+            BlocWeatherPanel.IsVisible = showWeather;
+            ScrollWeatherPanel.IsVisible = showWeather;
+            MoonWeatherPanel.IsVisible = showWeather;
+            BlocProverbCard.IsVisible = _settings.ShowDailyProverb;
+            MoonProverbCard.IsVisible = _settings.ShowDailyProverb;
             CalendarDaysGrid.Children.Clear();
         }
         else if (isWide)
@@ -974,12 +1060,18 @@ public partial class MainWindow : Window
                 ClockWeatherCard.Margin = new Thickness(4, 2, 10, 7);
                 ClockWeatherCard.VerticalAlignment = VerticalAlignment.Stretch;
 
-                Grid.SetRow(VanNienInfoStrip, 2);
+                Grid.SetRow(VanNienInfoStrip, 4);
                 Grid.SetColumn(VanNienInfoStrip, 0);
                 Grid.SetColumnSpan(VanNienInfoStrip, 2);
                 VanNienInfoStrip.Margin = new Thickness(10, 0, 10, 7);
                 VanNienInfoStrip.VerticalAlignment = VerticalAlignment.Top;
             }
+
+            // HorizontalWide: Daily Proverb spans full width right ABOVE Reminders (Row 6 above Row 7)
+            Grid.SetRow(MainProverbCard, 6);
+            Grid.SetColumn(MainProverbCard, 0);
+            Grid.SetColumnSpan(MainProverbCard, 2);
+            MainProverbCard.IsVisible = _settings.ShowDailyProverb;
 
             VanNienInfoStrip.IsVisible = showVanNien;
             ClockWeatherCard.IsVisible = showClock;
@@ -1002,17 +1094,23 @@ public partial class MainWindow : Window
             HeroSectionCard.Margin = new Thickness(10, 2, 10, 7);
             HeroSectionCard.VerticalAlignment = VerticalAlignment.Top;
 
-            Grid.SetRow(VanNienInfoStrip, 1);
-            Grid.SetColumn(VanNienInfoStrip, 0);
-            Grid.SetColumnSpan(VanNienInfoStrip, 1);
-            VanNienInfoStrip.Margin = new Thickness(10, 0, 10, 7);
-            VanNienInfoStrip.VerticalAlignment = VerticalAlignment.Top;
+            // Vertical & Octagon: Daily Proverb right ABOVE Clock & Weather (Row 2 above Row 3)
+            Grid.SetRow(MainProverbCard, 2);
+            Grid.SetColumn(MainProverbCard, 0);
+            Grid.SetColumnSpan(MainProverbCard, 2);
+            MainProverbCard.IsVisible = _settings.ShowDailyProverb;
 
-            Grid.SetRow(ClockWeatherCard, 2);
+            Grid.SetRow(ClockWeatherCard, 3);
             Grid.SetColumn(ClockWeatherCard, 0);
             Grid.SetColumnSpan(ClockWeatherCard, 1);
             ClockWeatherCard.Margin = new Thickness(10, 0, 10, 7);
             ClockWeatherCard.VerticalAlignment = VerticalAlignment.Top;
+
+            Grid.SetRow(VanNienInfoStrip, 4);
+            Grid.SetColumn(VanNienInfoStrip, 0);
+            Grid.SetColumnSpan(VanNienInfoStrip, 1);
+            VanNienInfoStrip.Margin = new Thickness(10, 0, 10, 7);
+            VanNienInfoStrip.VerticalAlignment = VerticalAlignment.Top;
 
             WideFestiveBanner.IsVisible = false;
             VanNienInfoStrip.IsVisible = showVanNien;
@@ -1022,7 +1120,7 @@ public partial class MainWindow : Window
             MonthlyCalendarCard.IsVisible = showMonth;
         }
 
-        if (!isCircular)
+        if (!isCircular && !isCultural)
         {
             ToggleMonthCardButton.Content = UbuntuIconFactory.Create(
                 showMonth ? UbuntuIconKind.ChevronUp : UbuntuIconKind.ChevronDown,
@@ -1097,10 +1195,14 @@ public partial class MainWindow : Window
         string hhmm = now.ToString("HH:mm");
         LiveClockTimeText.Text = hhmm;
         CircleClockText.Text = hhmm;
+        BlocClockText.Text = hhmm;
+        ScrollClockText.Text = hhmm;
+        MoonClockText.Text = hhmm;
 
         LiveClockDateLineText.Text = $"{LunarCalendarEngine.GetVietnameseDayOfWeek(now.DayOfWeek)}, {now:dd/MM/yyyy}";
         var (hourCanChi, isHoangDao) = LunarCalendarEngine.GetCurrentHourInfo(now);
         LiveClockSubLineText.Text = isHoangDao ? $"Giờ {hourCanChi} · Giờ Hoàng đạo" : $"Giờ {hourCanChi}";
+        ScrollHourCanChiText.Text = $"Giờ {hourCanChi}";
 
         UpdateCircularClockHands(now);
         UpdateCircleBottomSummary(hourCanChi);
@@ -1469,7 +1571,11 @@ public partial class MainWindow : Window
 
         RefreshSelectedDayReminders(lunar);
         UpdateReminderPreview();
+        if (_settings.ShapeStyle == WidgetShapeStyle.TearOffBloc)
+            BuildBlocWeekStrip(_selectedDate);
+
         UpdateCircleBottomSummary();
+        UpdateCulturalShapesDayData(_selectedDate, lunar, weekday, qText);
     }
 
     private void ApplyFestiveVisual(LunarFestivalInfo? festival)
@@ -1478,6 +1584,8 @@ public partial class MainWindow : Window
 
         if (festival is null)
         {
+            if (!_wasFestiveVisualActive) return;
+            _wasFestiveVisualActive = false;
             FestiveHeroBg.IsVisible = false;
             FestiveHeroBanner.IsVisible = false;
             WideFestiveBanner.IsVisible = false;
@@ -1490,6 +1598,8 @@ public partial class MainWindow : Window
             ApplyShapeGeometryAndFrame();
             return;
         }
+
+        _wasFestiveVisualActive = true;
 
         var palette = UbuntuFestivalVisualFactory.GetPalette(festival.Mood);
         bool isGrand = festival.Tier is LunarFestivalTier.TetNguyenDan or LunarFestivalTier.NationalHoliday;
@@ -1596,6 +1706,31 @@ public partial class MainWindow : Window
             foreach (var entry in dayItems)
                 CircleRemindersListPanel.Children.Add(BuildReminderRow(entry, isCompactCircle: true));
         }
+
+        // Sync Cultural Reminder Drawer & badges (follows active ReminderViewFilter consistently with Windows!)
+        string culturalLabel = items.Count > 0 ? $"{items.Count} nhắc việc" : "+ Nhắc việc";
+        BlocReminderBtnText.Text = culturalLabel;
+        ScrollReminderBtnText.Text = culturalLabel;
+        MoonReminderBtnText.Text = culturalLabel;
+        CulturalRemHeaderText.Text = RemindersHeaderText.Text;
+        CulturalRemindersListPanel.Children.Clear();
+        if (items.Count == 0)
+        {
+            CulturalRemindersListPanel.Children.Add(new TextBlock
+            {
+                Text = "Chưa có nhắc việc.",
+                FontSize = 9.2,
+                Foreground = GetWidgetBrush("TextMutedBrush")
+            });
+        }
+        else
+        {
+            foreach (var entry in items)
+                CulturalRemindersListPanel.Children.Add(BuildReminderRow(entry, isCompactCircle: true));
+        }
+
+        if (_settings.ShapeStyle == WidgetShapeStyle.TearOffBloc)
+            BuildBlocWeekStrip(_selectedDate);
 
         UpdateCircleBottomSummary();
     }
@@ -1736,7 +1871,22 @@ public partial class MainWindow : Window
         _newReminderCalendarType = item.CalendarType;
         _newReminderRecurrence = item.Recurrence;
 
-        if (inCircle)
+        if (inCircle && IsCulturalShape(_settings.ShapeStyle))
+        {
+            CulturalRemTitleBox.Text = item.Title;
+            SetTimePickers(CulturalHourCombo, CulturalMinuteCombo, item.RemindTime);
+            CulturalCalTypeBtn.Content = _newReminderCalendarType == ReminderCalendarType.Solar ? "Dương" : "Âm";
+            CulturalRecTypeBtn.Content = _newReminderRecurrence switch
+            {
+                ReminderRecurrence.Monthly => "Tháng",
+                ReminderRecurrence.Yearly => "Năm",
+                _ => "1 lần"
+            };
+            CulturalSaveRemBtn.Content = "Sửa";
+            CulturalRemErrorText.IsVisible = false;
+            Dispatcher.UIThread.Post(() => CulturalRemTitleBox.Focus(), DispatcherPriority.Input);
+        }
+        else if (inCircle)
         {
             CircleRemTitleBox.Text = item.Title;
             SetTimePickers(CircleHourCombo, CircleMinuteCombo, item.RemindTime);
@@ -1823,9 +1973,15 @@ public partial class MainWindow : Window
             WeatherDetailsText.Text = info.DetailsDisplay;
             WeatherRangeText.Text = info.RangeDisplay;
 
-            // Sync Circle weather capsule
+            // Sync Circle & Cultural weather capsules
             CircleWeatherIconHost.Content = UbuntuWeatherIconFactory.CreateIcon(info.WeatherCode, info.IsDay);
             CircleWeatherText.Text = $"{info.TemperatureDisplay} · {info.Description}";
+            BlocWeatherIconHost.Content = UbuntuWeatherIconFactory.CreateIcon(info.WeatherCode, info.IsDay);
+            BlocWeatherText.Text = $"{info.TemperatureDisplay} · {info.Description}";
+            ScrollWeatherIconHost.Content = UbuntuWeatherIconFactory.CreateIcon(info.WeatherCode, info.IsDay);
+            ScrollWeatherText.Text = $"{info.TemperatureDisplay} · {info.Description}";
+            MoonWeatherIconHost.Content = UbuntuWeatherIconFactory.CreateIcon(info.WeatherCode, info.IsDay);
+            MoonWeatherText.Text = $"{info.TemperatureDisplay} · {info.Description}";
 
             RenderForecastStrip();
         }
@@ -1947,11 +2103,13 @@ public partial class MainWindow : Window
         bool dndMode,
         bool enableDesktopEffects,
         bool enableCelebrationSound,
-        double celebrationVolume)
+        double celebrationVolume,
+        bool showDailyProverb)
     {
         bool modeChanged = _settings.DisplayMode != displayMode;
         _settings.ShapeStyle = shapeStyle;
         _settings.DisplayMode = displayMode;
+        _settings.ShowDailyProverb = showDailyProverb;
         if (modeChanged) _settings.IsBlocMonthExpanded = displayMode == WidgetDisplayMode.FullCalendar;
         _settings.Theme = theme;
         _settings.LayerMode = layerMode;
@@ -2021,12 +2179,13 @@ public partial class MainWindow : Window
         bool dndMode,
         bool enableDesktopEffects,
         bool enableCelebrationSound,
-        double celebrationVolume)
+        double celebrationVolume,
+        bool showDailyProverb)
     {
         bool cityChanged = !string.Equals(_settings.WeatherCity ?? string.Empty, weatherCity, StringComparison.OrdinalIgnoreCase);
         bool folderChanged = !string.Equals(_settings.CustomRemindersFolder ?? string.Empty, customFolder ?? string.Empty, StringComparison.OrdinalIgnoreCase);
 
-        PreviewSettings(shapeStyle, displayMode, theme, layerMode, opacity, textOpacity, frameStyle, fontStyle, sizeScale, bgMode, fixedBgIdx, bgOpacity, alertPos, remFilter, dndMode, enableDesktopEffects, enableCelebrationSound, celebrationVolume);
+        PreviewSettings(shapeStyle, displayMode, theme, layerMode, opacity, textOpacity, frameStyle, fontStyle, sizeScale, bgMode, fixedBgIdx, bgOpacity, alertPos, remFilter, dndMode, enableDesktopEffects, enableCelebrationSound, celebrationVolume, showDailyProverb);
 
         _settings.CustomRemindersFolder = (customFolder ?? string.Empty).Trim();
         _settings.AutoOpenGoogleCalendarOnAdd = autoGCal;
@@ -2060,6 +2219,7 @@ public partial class MainWindow : Window
     public void RestoreSettingsSnapshot(AppSettings snap, int origBg)
     {
         _settings.ShapeStyle = snap.ShapeStyle;
+        _settings.ShowDailyProverb = snap.ShowDailyProverb;
         _settings.DisplayMode = snap.DisplayMode;
         _settings.IsBlocMonthExpanded = snap.IsBlocMonthExpanded;
         _settings.Theme = snap.Theme;
@@ -2091,6 +2251,7 @@ public partial class MainWindow : Window
     {
         var s = payload.Settings;
         _settings.ShapeStyle = s.ShapeStyle;
+        _settings.ShowDailyProverb = s.ShowDailyProverb;
         _settings.DisplayMode = s.DisplayMode;
         _settings.IsBlocMonthExpanded = s.IsBlocMonthExpanded;
         _settings.Theme = s.Theme;
@@ -2309,6 +2470,7 @@ public partial class MainWindow : Window
     {
         DateTime next = _selectedDate.AddDays(delta);
         _selectedDate = next;
+        _blocProverbExtraOffset = 0;
         if (next.Month != _displayedMonth.Month || next.Year != _displayedMonth.Year)
         {
             _displayedMonth = new DateTime(next.Year, next.Month, 1);
@@ -2608,6 +2770,286 @@ public partial class MainWindow : Window
 
         BuildCalendarMonth();
         UpdateSelectedDayDetails(_selectedDate);
+    }
+
+    // =========================================================================
+    // CULTURAL SHAPES (BLOC, VERTICAL SCROLL, MOON PHASE) SYNC & REMINDERS
+    // =========================================================================
+
+    private void UpdateCulturalShapesDayData(DateTime solarDate, LunarDate lunar, string weekday, string qualityTag)
+    {
+        bool isOtherDay = solarDate.Date != _currentToday.Date;
+        bool isHolidayOrSun = !string.IsNullOrEmpty(lunar.HolidayName) || solarDate.DayOfWeek == DayOfWeek.Sunday;
+        var sundayBrush = GetWidgetBrush("SundayBrush");
+        var primaryBrush = GetWidgetBrush("TextPrimaryBrush");
+        var secondaryBrush = GetWidgetBrush("TextSecondaryBrush");
+        var qualityBrush = lunar.Quality == DayQuality.HoangDao
+            ? GetWidgetBrush("HoangDaoBrush")
+            : (lunar.Quality == DayQuality.HacDao ? GetWidgetBrush("HacDaoBrush") : secondaryBrush);
+        string metaLine = !string.IsNullOrWhiteSpace(lunar.SolarTerm)
+            ? $"Tiết {lunar.SolarTerm} · {qualityTag}"
+            : qualityTag;
+
+        // 1. Tear-Off Bloc
+        BlocYearSpineText.Text = $"{lunar.YearCanChi.ToUpperInvariant()} · {solarDate.Year}";
+        BlocSolarMonthYearText.Text = $"THÁNG {solarDate.Month} · {solarDate.Year}";
+        BlocWeekdayText.Text = weekday.ToUpperInvariant();
+        BlocWeekdayText.Foreground = isHolidayOrSun ? sundayBrush : primaryBrush;
+        BlocSolarDayText.Text = solarDate.Day.ToString();
+        BlocSolarDayText.Foreground = isHolidayOrSun ? sundayBrush : GetWidgetBrush("BigSolarNumBrush");
+        BlocHolidayText.Text = lunar.HolidayName ?? string.Empty;
+        BlocHolidayText.IsVisible = !string.IsNullOrEmpty(lunar.HolidayName);
+        BlocLunarDayText.Text = lunar.Day.ToString();
+        BlocLunarMonthText.Text = $"Thg {lunar.MonthName} {lunar.YearCanChi}";
+        BlocLunarCanChiText.Text = $"Ngày {lunar.DayCanChi} · Tháng {lunar.MonthCanChi}";
+        BlocSolarTermQualityText.Text = metaLine;
+        BlocSolarTermQualityText.Foreground = qualityBrush;
+        BlocAuspiciousText.Text = $"Giờ tốt: {lunar.AuspiciousHours}";
+        BlocTodayBtn.IsVisible = isOtherDay;
+        UpdateBlocProverbText(solarDate, lunar);
+        BuildBlocWeekStrip(solarDate);
+
+        // 2. Vertical Scroll
+        ScrollWeekdayText.Text = weekday.ToUpperInvariant();
+        ScrollWeekdayText.Foreground = isHolidayOrSun ? sundayBrush : GetWidgetBrush("AccentGoldBrush");
+        ScrollSolarDayText.Text = solarDate.Day.ToString();
+        ScrollSolarDayText.Foreground = isHolidayOrSun ? sundayBrush : GetWidgetBrush("BigSolarNumBrush");
+        ScrollSolarMonthText.Text = $"Thg {solarDate.Month} · {solarDate.Year}";
+        ScrollHolidayText.Text = lunar.HolidayName ?? string.Empty;
+        ScrollHolidayText.IsVisible = !string.IsNullOrEmpty(lunar.HolidayName);
+        ScrollLunarDayText.Text = lunar.Day.ToString();
+        ScrollLunarMonthText.Text = $"Thg {lunar.MonthName} {lunar.YearCanChi}";
+        ScrollLunarCanChiText.Text = $"Ngày {lunar.DayCanChi}";
+        ScrollMetaPillText.Text = metaLine;
+        ScrollMetaPillText.Foreground = qualityBrush;
+        ScrollTodayBtn.IsVisible = isOtherDay;
+
+        // 3. Moon Phase
+        var moon = LunarPhaseService.GetPhaseInfo(solarDate, lunar);
+        string litPath = LunarPhaseService.BuildLitMoonPathData(69.0, 69.0, 52.0, moon.PhaseProgress);
+        if (string.IsNullOrEmpty(litPath))
+        {
+            MoonLitPath.Data = null;
+            MoonLitPath.IsVisible = false;
+        }
+        else
+        {
+            MoonLitPath.Data = StreamGeometry.Parse(litPath);
+            MoonLitPath.IsVisible = true;
+        }
+        MoonGlowHalo.Opacity = Math.Clamp(0.12 + (moon.IlluminationPercent / 100.0) * 0.72, 0.12, 0.86);
+        MoonPhaseTitleText.Text = $"{moon.PhaseNameVi} · {moon.IlluminationPercent:0}% sáng";
+        MoonPhaseNoteText.Text = moon.PoeticNote;
+        MoonMetaPillText.Text = metaLine;
+        MoonMetaPillText.Foreground = qualityBrush;
+        MoonFullCountdownText.Text = moon.DaysToFullMoon == 0 ? "Hôm nay là Rằm!" : $"Rằm: Còn {moon.DaysToFullMoon} ngày";
+        MoonNewCountdownText.Text = moon.DaysToNewMoon == 0 ? "Hôm nay Mùng 1!" : $"Mùng 1: Còn {moon.DaysToNewMoon} ngày";
+        MoonSolarDayText.Text = solarDate.Day.ToString();
+        MoonSolarDayText.Foreground = isHolidayOrSun ? sundayBrush : GetWidgetBrush("BigSolarNumBrush");
+        MoonSolarSubText.Text = $"Thg {solarDate.Month} · {solarDate.Year}";
+        MoonWeekdayText.Text = !string.IsNullOrEmpty(lunar.HolidayName) ? lunar.HolidayName : weekday;
+        MoonWeekdayText.Foreground = isHolidayOrSun ? sundayBrush : secondaryBrush;
+        MoonLunarDayText.Text = lunar.Day.ToString();
+        MoonLunarMonthText.Text = $"Thg {lunar.MonthName} {lunar.YearCanChi}";
+        MoonLunarCanChiText.Text = $"Ngày {lunar.DayCanChi}";
+        MoonTodayBtn.IsVisible = isOtherDay;
+    }
+
+    private void UpdateBlocProverbText(DateTime solarDate, LunarDate lunar)
+    {
+        DateTime queryDate = _blocProverbExtraOffset == 0 ? solarDate : solarDate.AddDays(_blocProverbExtraOffset);
+        LunarDate queryLunar = _blocProverbExtraOffset == 0 ? lunar : LunarCalendarEngine.GetLunarDate(queryDate);
+        var proverb = VietnameseProverbService.GetForDate(queryDate, queryLunar);
+        string quote = $"“{proverb.Text}”";
+        string source = $"— {proverb.Source}";
+        BlocProverbText.Text = quote;
+        BlocProverbSourceText.Text = source;
+        MainProverbText.Text = quote;
+        MainProverbSourceText.Text = source;
+        MoonProverbText.Text = quote;
+        MoonProverbSourceText.Text = source;
+    }
+
+    private void BuildBlocWeekStrip(DateTime anchorDate)
+    {
+        BlocWeekDaysGrid.Children.Clear();
+        var (weekStart, _) = ReminderService.GetWeekBounds(anchorDate);
+        string[] dayLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+
+        var accentGold = GetWidgetBrush("AccentGoldBrush");
+        var sundayBrush = GetWidgetBrush("SundayBrush");
+        var primaryBrush = GetWidgetBrush("TextPrimaryBrush");
+        var mutedBrush = GetWidgetBrush("TextMutedBrush");
+        var todayBg = GetWidgetBrush("TodayCellBgBrush");
+        var selectedBg = GetWidgetBrush("CellSelectedBrush");
+        var reminderBrush = GetWidgetBrush("ReminderBrush");
+
+        for (int i = 0; i < 7; i++)
+        {
+            DateTime dt = weekStart.AddDays(i);
+            LunarDate ld = LunarCalendarEngine.GetLunarDate(dt);
+            bool isToday = dt.Date == _currentToday.Date;
+            bool isSelected = dt.Date == _selectedDate.Date;
+            bool isSunOrHol = dt.DayOfWeek == DayOfWeek.Sunday || !string.IsNullOrEmpty(ld.HolidayName);
+            bool hasReminder = _reminderService.GetRemindersForDate(dt, ld).Count > 0;
+
+            var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Spacing = 0.5 };
+            stack.Children.Add(new TextBlock
+            {
+                Text = dayLabels[i],
+                FontSize = 7.6,
+                FontWeight = FontWeight.Bold,
+                Foreground = i == 6 ? sundayBrush : mutedBrush,
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+            stack.Children.Add(new TextBlock
+            {
+                Text = dt.Day.ToString(),
+                FontSize = 11.4,
+                FontWeight = isSelected || isToday ? FontWeight.Bold : FontWeight.SemiBold,
+                Foreground = isSunOrHol ? sundayBrush : primaryBrush,
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+
+            var lunarRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 2 };
+            lunarRow.Children.Add(new TextBlock
+            {
+                Text = ld.Day == 1 ? $"1/{ld.Month}" : ld.Day.ToString(),
+                FontSize = 7.6,
+                FontWeight = ld.Day is 1 or 15 ? FontWeight.Bold : FontWeight.Normal,
+                Foreground = ld.Day is 1 or 15 ? sundayBrush : mutedBrush
+            });
+            if (hasReminder)
+            {
+                lunarRow.Children.Add(new Avalonia.Controls.Shapes.Ellipse
+                {
+                    Width = 3.5,
+                    Height = 3.5,
+                    Fill = reminderBrush,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+            }
+            stack.Children.Add(lunarRow);
+
+            var cellBorder = new Border
+            {
+                CornerRadius = new CornerRadius(7),
+                Padding = new Thickness(1, 3),
+                Margin = new Thickness(1, 0),
+                Background = isToday ? todayBg : (isSelected ? selectedBg : Brushes.Transparent),
+                BorderBrush = isSelected || isToday ? accentGold : Brushes.Transparent,
+                BorderThickness = new Thickness(isSelected || isToday ? 1.1 : 0),
+                Child = stack
+            };
+
+            DateTime capturedDate = dt;
+            var btn = new Button
+            {
+                Content = cellBorder,
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(0),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch
+            };
+            ToolTip.SetTip(btn, $"{LunarCalendarEngine.GetVietnameseDayOfWeek(dt.DayOfWeek)}, {dt:dd/MM/yyyy} · ÂL {ld.Day}/{ld.MonthName}");
+            btn.Click += (_, _) =>
+            {
+                _selectedDate = capturedDate.Date;
+                _blocProverbExtraOffset = 0;
+                if (capturedDate.Month != _displayedMonth.Month || capturedDate.Year != _displayedMonth.Year)
+                {
+                    _displayedMonth = new DateTime(capturedDate.Year, capturedDate.Month, 1);
+                    BuildCalendarMonth();
+                }
+                _circleMiniMonth = new DateTime(capturedDate.Year, capturedDate.Month, 1);
+                UpdateSelectedDayDetails(_selectedDate);
+            };
+            BlocWeekDaysGrid.Children.Add(btn);
+        }
+    }
+
+    private void BlocProverbCard_PointerPressed(object? s, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        _blocProverbExtraOffset = (_blocProverbExtraOffset + 1) % Math.Max(1, VietnameseProverbService.Count);
+        UpdateBlocProverbText(_selectedDate, LunarCalendarEngine.GetLunarDate(_selectedDate));
+        e.Handled = true;
+    }
+
+    private void CulturalToggleReminders_Click(object? s, RoutedEventArgs e)
+    {
+        bool opening = !CulturalReminderDrawer.IsVisible;
+        CulturalReminderDrawer.IsVisible = opening;
+        CulturalRemErrorText.IsVisible = false;
+        if (opening)
+        {
+            ResetTimePickersToDefault();
+            Dispatcher.UIThread.Post(() => CulturalRemTitleBox.Focus(), DispatcherPriority.Input);
+        }
+    }
+
+    private void CulturalCloseReminders_Click(object? s, RoutedEventArgs e)
+    {
+        CulturalReminderDrawer.IsVisible = false;
+        CulturalRemErrorText.IsVisible = false;
+    }
+
+    private void CulturalToggleCalType_Click(object? s, RoutedEventArgs e)
+    {
+        _newReminderCalendarType = _newReminderCalendarType == ReminderCalendarType.Solar
+            ? ReminderCalendarType.Lunar
+            : ReminderCalendarType.Solar;
+        CulturalCalTypeBtn.Content = _newReminderCalendarType == ReminderCalendarType.Solar ? "Dương" : "Âm";
+    }
+
+    private void CulturalCycleRecurrence_Click(object? s, RoutedEventArgs e)
+    {
+        _newReminderRecurrence = _newReminderRecurrence switch
+        {
+            ReminderRecurrence.None => ReminderRecurrence.Monthly,
+            ReminderRecurrence.Monthly => ReminderRecurrence.Yearly,
+            _ => ReminderRecurrence.None
+        };
+        CulturalRecTypeBtn.Content = _newReminderRecurrence switch
+        {
+            ReminderRecurrence.Monthly => "Tháng",
+            ReminderRecurrence.Yearly => "Năm",
+            _ => "1 lần"
+        };
+    }
+
+    private void CulturalRemInput_KeyDown(object? s, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            CulturalSaveReminder_Click(s, new RoutedEventArgs());
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            CulturalCloseReminders_Click(s, new RoutedEventArgs());
+            e.Handled = true;
+        }
+    }
+
+    private void CulturalSaveReminder_Click(object? s, RoutedEventArgs e)
+    {
+        CulturalRemErrorText.IsVisible = false;
+        string title = (CulturalRemTitleBox.Text ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            CulturalRemErrorText.Text = "Vui lòng nhập nội dung nhắc việc.";
+            CulturalRemErrorText.IsVisible = true;
+            Dispatcher.UIThread.Post(() => CulturalRemTitleBox.Focus(), DispatcherPriority.Input);
+            return;
+        }
+
+        string? timeText = ReadSelectedTime(CulturalHourCombo, CulturalMinuteCombo);
+        SaveOrUpdateReminderCore(title, timeText);
+        CulturalRemTitleBox.Text = string.Empty;
+        CulturalSaveRemBtn.Content = "+ Lưu";
+        CancelEditingState();
     }
 
     private void ExitApplication()

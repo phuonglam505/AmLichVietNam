@@ -3,7 +3,7 @@
         x:Class="AmLichUbuntu.SettingsWindow"
         Title="Cài đặt · Âm Lịch Việt Nam (Ubuntu)"
         Icon="avares://AmLichUbuntu/Assets/app-logo.png"
-        Width="700"
+        Width="668"
         SizeToContent="Height"
         SystemDecorations="None"
         TransparencyLevelHint="Transparent"
@@ -19,7 +19,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource WidgetBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Padding" Value="4,4"/>
+            <Setter Property="Padding" Value="4,4.5"/>
             <Setter Property="FontSize" Value="9.8"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -66,7 +66,7 @@
                         <Border CornerRadius="6" ClipToBounds="True" Width="22" Height="22" BorderBrush="#66FBBF24" BorderThickness="1">
                             <Image Source="avares://AmLichUbuntu/Assets/app-logo.png" Width="22" Height="22" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                         </Border>
-                        <TextBlock Text="CÀI ĐẶT ÂM LỊCH (UBUNTU v2.5)" FontSize="11.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="CÀI ĐẶT ÂM LỊCH (UBUNTU)" FontSize="11.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center"/>
                         <TextBlock Text="· Xem trước trực tiếp" FontSize="9.8" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Button Grid.Column="1" Width="26" Height="26" Padding="0" Background="Transparent" BorderThickness="0" Click="CloseButton_Click">
@@ -79,146 +79,77 @@
                 </Grid>
             </Border>
 
-            <!-- 2-Column Body -->
-            <StackPanel Margin="12,9" Spacing="8">
-                <Grid ColumnDefinitions="*,10,*">
-                    <!-- LEFT COLUMN -->
-                    <StackPanel Grid.Column="0" Spacing="7">
-                        <!-- Shape (4) + Display Mode (4, Shape-Aware) -->
-                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="HÌNH DÁNG LỊCH (4 KIỂU)" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
-                                <UniformGrid Columns="4">
-                                    <Button x:Name="ShapeVerticalBtn" Content="Đứng" Classes="choice" Margin="0,0,2,0" Click="ShapeVertical_Click"/>
-                                    <Button x:Name="ShapeOctagonBtn" Content="Bát giác" Classes="choice" Margin="1,0,1,0" Click="ShapeOctagon_Click"/>
-                                    <Button x:Name="ShapeHorizontalBtn" Content="Ngang" Classes="choice" Margin="1,0,1,0" Click="ShapeHorizontal_Click"/>
-                                    <Button x:Name="ShapeCircularBtn" Content="Tròn" Classes="choice" Margin="2,0,0,0" Click="ShapeCircular_Click"/>
-                                </UniformGrid>
+            <!-- 4 Logical Category Tabs -->
+            <Border Background="{DynamicResource WidgetCardBrush}"
+                    BorderBrush="{DynamicResource GridLineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="4"
+                    Margin="12,10,12,0">
+                <UniformGrid Columns="4">
+                    <Button x:Name="TabLayoutBtn" Content="Bố cục" Classes="choice" Padding="6,5.5" FontSize="10.2" Margin="0,0,2,0" Click="TabLayout_Click"/>
+                    <Button x:Name="TabThemeBtn" Content="Giao diện" Classes="choice" Padding="6,5.5" FontSize="10.2" Margin="2,0,2,0" Click="TabTheme_Click"/>
+                    <Button x:Name="TabReminderBtn" Content="Nhắc việc &amp; Lễ" Classes="choice" Padding="6,5.5" FontSize="10.2" Margin="2,0,2,0" Click="TabReminder_Click"/>
+                    <Button x:Name="TabSystemBtn" Content="Hệ thống" Classes="choice" Padding="6,5.5" FontSize="10.2" Margin="2,0,0,0" Click="TabSystem_Click"/>
+                </UniformGrid>
+            </Border>
 
-                                <TextBlock Text="KIỂU HIỂN THỊ LỊCH" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" Margin="0,3,0,0"/>
-                                <Grid ColumnDefinitions="*,*,*,*">
-                                    <Button x:Name="ModeClockBtn" Grid.Column="0" Content="Gọn" Classes="choice" Margin="0,0,2,0" Click="ModeClock_Click"/>
-                                    <Button x:Name="ModeAuspiciousBtn" Grid.Column="1" Content="Hoàng đạo" Classes="choice" FontSize="9.1" Padding="2,4" Margin="1,0,1,0" Click="ModeAuspicious_Click"/>
-                                    <Button x:Name="ModeWeatherBtn" Grid.Column="2" Content="Thời tiết" Classes="choice" Margin="1,0,1,0" Click="ModeWeather_Click"/>
-                                    <Button x:Name="ModeFullBtn" Grid.Column="3" Content="Đầy đủ" Classes="choice" Margin="2,0,0,0" Click="ModeFull_Click"/>
-                                </Grid>
-                                <TextBlock x:Name="ModeHintText" FontSize="9.1" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
+            <!-- Tab Content Body (Steady MinHeight across all 4 tabs!) -->
+            <StackPanel Margin="12,10" Spacing="9">
+                <Grid MinHeight="296">
 
-                        <!-- 30 Vietnamese Heritage Backgrounds -->
-                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="NỀN ĐẬM CHẤT VIỆT NAM (30 TẤM)" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                <!-- TAB 1: BỐ CỤC & HIỂN THỊ -->
+                <Grid x:Name="TabLayoutPanel" IsVisible="True" ColumnDefinitions="*,10,*">
+                    <Border Grid.Column="0" Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                        <StackPanel Spacing="5.5">
+                            <TextBlock Text="HÌNH DÁNG LỊCH (7 KIỂU)" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                            <UniformGrid Columns="4">
+                                <Button x:Name="ShapeVerticalBtn" Content="Đứng" Classes="choice" Margin="0,0,2,0" Click="ShapeVertical_Click"/>
+                                <Button x:Name="ShapeOctagonBtn" Content="Bát giác" Classes="choice" Margin="1,0,1,0" Click="ShapeOctagon_Click"/>
+                                <Button x:Name="ShapeHorizontalBtn" Content="Ngang" Classes="choice" Margin="1,0,1,0" Click="ShapeHorizontal_Click"/>
+                                <Button x:Name="ShapeCircularBtn" Content="Tròn" Classes="choice" Margin="2,0,0,0" Click="ShapeCircular_Click"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="3">
+                                <Button x:Name="ShapeBlocBtn" Content="Xé Bloc" Classes="choice" Margin="0,0,2,0" Click="ShapeBloc_Click"/>
+                                <Button x:Name="ShapeScrollBtn" Content="Cuốn Thư" Classes="choice" Margin="1,0,1,0" Click="ShapeScroll_Click"/>
+                                <Button x:Name="ShapeMoonBtn" Content="Tuần Trăng" Classes="choice" Margin="2,0,0,0" Click="ShapeMoon_Click"/>
+                            </UniformGrid>
+
+                            <TextBlock Text="KIỂU HIỂN THỊ NỘI DUNG" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}" Margin="0,4,0,0"/>
+                            <UniformGrid x:Name="DisplayModeGrid" Columns="4">
+                                <Button x:Name="ModeClockBtn" Content="Gọn" Classes="choice" Margin="0,0,2,0" Click="ModeClock_Click"/>
+                                <Button x:Name="ModeAuspiciousBtn" Content="Hoàng đạo" Classes="choice" FontSize="9.1" Padding="2,4.5" Margin="1,0,1,0" Click="ModeAuspicious_Click"/>
+                                <Button x:Name="ModeWeatherBtn" Content="Thời tiết" Classes="choice" Margin="1,0,1,0" Click="ModeWeather_Click"/>
+                                <Button x:Name="ModeFullBtn" Content="Đầy đủ" Classes="choice" Margin="2,0,0,0" Click="ModeFull_Click"/>
+                            </UniformGrid>
+                            <TextBlock x:Name="ModeHintText" FontSize="9.2" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+                            <CheckBox x:Name="ShowDailyProverbCheck" Content="Hiện Ca dao – Tục ngữ (phía trên Thời tiết)" FontSize="9.6" IsCheckedChanged="ShowDailyProverbCheck_Changed"/>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Spacing="8">
+                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                            <StackPanel Spacing="5.5">
+                                <TextBlock Text="KIỂU CHỮ &amp; KÍCH THƯỚC LỊCH" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
                                 <UniformGrid Columns="3">
-                                    <Button x:Name="BgNoneBtn" Content="Không dùng" Classes="choice" Margin="0,0,2,0" Click="BgNone_Click"/>
-                                    <Button x:Name="BgRandomBtn" Content="Ngẫu nhiên" Classes="choice" Margin="2,0,2,0" Click="BgRandom_Click"/>
-                                    <Button x:Name="BgFixedBtn" Content="Cố định" Classes="choice" Margin="2,0,0,0" Click="BgFixed_Click"/>
-                                </UniformGrid>
-
-                                <Grid x:Name="BgActiveControlsGrid" ColumnDefinitions="Auto,*">
-                                    <Border Width="54" Height="38" CornerRadius="7" ClipToBounds="True" BorderBrush="{DynamicResource AccentGoldBrush}" BorderThickness="1" Margin="0,0,8,0">
-                                        <Image x:Name="BgThumbnailImage" Stretch="UniformToFill"/>
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                                        <Grid x:Name="BgRandomRow" ColumnDefinitions="*,Auto">
-                                            <TextBlock x:Name="BgRandomCurrentText" FontSize="9.6" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                            <Button Grid.Column="1" Content="Đổi" Classes="choice" Width="44" Margin="4,0,0,0" Click="ShuffleBg_Click"/>
-                                        </Grid>
-                                        <Grid x:Name="BgFixedRow" IsVisible="False" ColumnDefinitions="Auto,*,Auto">
-                                            <Button Grid.Column="0" Classes="choice" Width="24" Margin="0,0,3,0" Click="PrevBg_Click">
-                                                <Viewbox Width="12" Height="12">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="M 15,6 L 9,12 L 15,18" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"/>
-                                                    </Canvas>
-                                                </Viewbox>
-                                            </Button>
-                                            <ComboBox x:Name="BgPickerCombo" Grid.Column="1" FontSize="9.8" SelectionChanged="BgPickerCombo_SelectionChanged"/>
-                                            <Button Grid.Column="2" Classes="choice" Width="24" Margin="3,0,0,0" Click="NextBg_Click">
-                                                <Viewbox Width="12" Height="12">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="M 9,6 L 15,12 L 9,18" Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"/>
-                                                    </Canvas>
-                                                </Viewbox>
-                                            </Button>
-                                        </Grid>
-                                        <StackPanel>
-                                            <Grid ColumnDefinitions="*,Auto">
-                                                <TextBlock Text="Độ rõ ảnh nền" FontSize="9.4" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                <TextBlock x:Name="BgOpacityValueText" Grid.Column="1" Text="45%" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                            </Grid>
-                                            <Slider x:Name="BgOpacitySlider" Minimum="0.15" Maximum="0.80" ValueChanged="BgOpacitySlider_ValueChanged"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- 7 Themes, 15 Frames & Dual Opacity -->
-                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
-                            <StackPanel Spacing="4.5">
-                                <TextBlock Text="7 MÀU CHỦ ĐỀ, 15 KHUNG VIỀN &amp; ĐỘ MỜ" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
-                                <UniformGrid Columns="4">
-                                    <Button x:Name="ThemeGreenBtn" Content="Xanh" Classes="choice" Margin="0,0,2,0" Click="ThemeGreen_Click"/>
-                                    <Button x:Name="ThemeLightBtn" Content="Sáng" Classes="choice" Margin="1,0,1,0" Click="ThemeLight_Click"/>
-                                    <Button x:Name="ThemeSkyBtn" Content="Sương Mai" Classes="choice" FontSize="9.2" Margin="1,0,1,0" Click="ThemeSky_Click"/>
-                                    <Button x:Name="ThemeDarkBtn" Content="Tối" Classes="choice" Margin="2,0,0,0" Click="ThemeDark_Click"/>
+                                    <Button x:Name="FontModernBtn" Content="Hiện đại" Classes="choice" Margin="0,0,2,0" Click="FontModern_Click"/>
+                                    <Button x:Name="FontSerifBtn" Content="Cổ điển" Classes="choice" Margin="2,0,2,0" Click="FontSerif_Click"/>
+                                    <Button x:Name="FontSleekBtn" Content="Thanh mảnh" Classes="choice" Margin="2,0,0,0" Click="FontSleek_Click"/>
                                 </UniformGrid>
                                 <UniformGrid Columns="3">
-                                    <Button x:Name="ThemeRedBtn" Content="Đỏ Cung Đình" Classes="choice" FontSize="9.2" Margin="0,0,2,0" Click="ThemeRed_Click"/>
-                                    <Button x:Name="ThemeJadeBtn" Content="Ngọc Bích" Classes="choice" FontSize="9.2" Margin="1,0,1,0" Click="ThemeJade_Click"/>
-                                    <Button x:Name="ThemeLacquerBtn" Content="Sơn Mài Vàng" Classes="choice" FontSize="9.2" Margin="2,0,0,0" Click="ThemeLacquer_Click"/>
+                                    <Button x:Name="ScaleSmallBtn" Content="Nhỏ (88%)" Classes="choice" Margin="0,0,2,0" Click="ScaleSmall_Click"/>
+                                    <Button x:Name="ScaleMediumBtn" Content="Vừa (100%)" Classes="choice" Margin="2,0,2,0" Click="ScaleMedium_Click"/>
+                                    <Button x:Name="ScaleLargeBtn" Content="Lớn (112%)" Classes="choice" Margin="2,0,0,0" Click="ScaleLarge_Click"/>
                                 </UniformGrid>
-
-                                <UniformGrid Columns="5" Margin="0,2,0,0">
-                                    <Button x:Name="FrameModernBtn" Content="Hiện đại" Classes="choice" FontSize="8.8" Padding="1,3" Margin="0,0,2,0" Click="FrameModern_Click"/>
-                                    <Button x:Name="FrameBorderlessBtn" Content="Ko viền" Classes="choice" FontSize="8.8" Padding="1,3" Margin="1,0,1,0" Click="FrameBorderless_Click"/>
-                                    <Button x:Name="FrameGoldBtn" Content="Ánh kim" Classes="choice" FontSize="8.8" Padding="1,3" Margin="1,0,1,0" Click="FrameGold_Click"/>
-                                    <Button x:Name="FrameSharpBtn" Content="Vuông" Classes="choice" FontSize="8.8" Padding="1,3" Margin="1,0,1,0" Click="FrameSharp_Click"/>
-                                    <Button x:Name="FrameClassicBtn" Content="Hồi văn" Classes="choice" FontSize="8.8" Padding="1,3" Margin="2,0,0,0" Click="FrameClassic_Click"/>
-                                </UniformGrid>
-                                <UniformGrid Columns="5">
-                                    <Button x:Name="FrameLongevityBtn" Content="Chữ Thọ" Classes="choice" FontSize="8.8" Padding="1,3" Margin="0,0,2,0" Click="FrameLongevity_Click"/>
-                                    <Button x:Name="FrameLotusBtn" Content="Hoa Sen" Classes="choice" FontSize="8.8" Padding="1,3" Margin="1,0,1,0" Click="FrameLotus_Click"/>
-                                    <Button x:Name="FrameDongSonBtn" Content="Trống Đồng" Classes="choice" FontSize="8.2" Padding="1,3" Margin="1,0,1,0" Click="FrameDongSon_Click"/>
-                                    <Button x:Name="FrameBambooBtn" Content="Trúc Lâm" Classes="choice" FontSize="8.8" Padding="1,3" Margin="1,0,1,0" Click="FrameBamboo_Click"/>
-                                    <Button x:Name="FrameImperialBtn" Content="Cung Đình" Classes="choice" FontSize="8.5" Padding="1,3" Margin="2,0,0,0" Click="FrameImperial_Click"/>
-                                </UniformGrid>
-                                <UniformGrid Columns="5">
-                                    <Button x:Name="FrameCloudBtn" Content="Mây Trời" Classes="choice" FontSize="8.8" Padding="1,3" Margin="0,0,2,0" Click="FrameCloud_Click"/>
-                                    <Button x:Name="FrameCoinBtn" Content="Kim Tiền" Classes="choice" FontSize="8.8" Padding="1,3" Margin="1,0,1,0" Click="FrameCoin_Click"/>
-                                    <Button x:Name="FrameApricotBtn" Content="Hoa Mai" Classes="choice" FontSize="8.8" Padding="1,3" Margin="1,0,1,0" Click="FrameApricot_Click"/>
-                                    <Button x:Name="FrameScrollBtn" Content="Cuốn Thư" Classes="choice" FontSize="8.6" Padding="1,3" Margin="1,0,1,0" Click="FrameScroll_Click"/>
-                                    <Button x:Name="FrameLacqueredBtn" Content="Sơn Mài" Classes="choice" FontSize="8.8" Padding="1,3" Margin="2,0,0,0" Click="FrameLacquered_Click"/>
-                                </UniformGrid>
-
-                                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
-                                    <TextBlock Text="Độ rõ nền lịch" FontSize="9.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                    <TextBlock x:Name="OpacityValueText" Grid.Column="1" Text="94%" FontSize="9.8" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                </Grid>
-                                <Slider x:Name="OpacitySlider" Minimum="0.0" Maximum="1.0" ValueChanged="OpacitySlider_ValueChanged"/>
-
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="Độ rõ chữ" FontSize="9.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                    <TextBlock x:Name="TextOpacityValueText" Grid.Column="1" Text="100%" FontSize="9.8" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                </Grid>
-                                <Slider x:Name="TextOpacitySlider" Minimum="0.25" Maximum="1.0" ValueChanged="TextOpacitySlider_ValueChanged"/>
                             </StackPanel>
                         </Border>
-                    </StackPanel>
 
-                    <!-- RIGHT COLUMN -->
-                    <StackPanel Grid.Column="2" Spacing="7">
-                        <!-- Weather Location (Auto-hidden when display mode doesn't show weather) -->
-                        <Border x:Name="WeatherLocationCard" Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="ĐỊA ĐIỂM THỜI TIẾT (OPEN-METEO)" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                        <Border x:Name="WeatherLocationCard" Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                            <StackPanel Spacing="5.5">
+                                <TextBlock Text="ĐỊA ĐIỂM THỜI TIẾT (OPEN-METEO)" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
                                 <Grid ColumnDefinitions="*,5,Auto">
-                                    <TextBox x:Name="WeatherCityBox"
-                                             Classes="cleanInput"
-                                             Watermark="Nhập phường/xã/tỉnh..."
-                                             FontSize="10.8"/>
-                                    <Button Grid.Column="2" Classes="choice" Padding="8,4" Click="DetectCurrentLocation_Click">
+                                    <TextBox x:Name="WeatherCityBox" Classes="cleanInput" Watermark="Nhập phường/xã/tỉnh..." FontSize="10.6"/>
+                                    <Button Grid.Column="2" Classes="choice" Padding="8,4.5" Click="DetectCurrentLocation_Click">
                                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                             <Viewbox Width="13" Height="13">
                                                 <Canvas Width="24" Height="24">
@@ -233,106 +164,198 @@
                                 <TextBlock x:Name="WeatherCurrentStatusText" Text="Vị trí đang dùng: Tự động" FontSize="9.4" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Border>
+                    </StackPanel>
+                </Grid>
 
-                        <!-- Font Style & Widget Size Scale -->
-                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="KIỂU CHỮ &amp; KÍCH THƯỚC LỊCH" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
-                                <UniformGrid Columns="3">
-                                    <Button x:Name="FontModernBtn" Content="Hiện đại" Classes="choice" Margin="0,0,2,0" Click="FontModern_Click"/>
-                                    <Button x:Name="FontSerifBtn" Content="Cổ điển" Classes="choice" Margin="2,0,2,0" Click="FontSerif_Click"/>
-                                    <Button x:Name="FontSleekBtn" Content="Thanh mảnh" Classes="choice" Margin="2,0,0,0" Click="FontSleek_Click"/>
-                                </UniformGrid>
-                                <UniformGrid Columns="3">
-                                    <Button x:Name="ScaleSmallBtn" Content="Nhỏ (88%)" Classes="choice" Margin="0,0,2,0" Click="ScaleSmall_Click"/>
-                                    <Button x:Name="ScaleMediumBtn" Content="Vừa (100%)" Classes="choice" Margin="2,0,2,0" Click="ScaleMedium_Click"/>
-                                    <Button x:Name="ScaleLargeBtn" Content="Lớn (112%)" Classes="choice" Margin="2,0,0,0" Click="ScaleLarge_Click"/>
-                                </UniformGrid>
-                            </StackPanel>
-                        </Border>
+                <!-- TAB 2: GIAO DIỆN & MỸ THUẬT -->
+                <Grid x:Name="TabThemePanel" IsVisible="False" ColumnDefinitions="*,10,*">
+                    <Border Grid.Column="0" Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="7 MÀU CHỦ ĐỀ &amp; 15 KHUNG VIỀN" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                            <UniformGrid Columns="4">
+                                <Button x:Name="ThemeGreenBtn" Content="Xanh" Classes="choice" Margin="0,0,2,0" Click="ThemeGreen_Click"/>
+                                <Button x:Name="ThemeLightBtn" Content="Sáng" Classes="choice" Margin="1,0,1,0" Click="ThemeLight_Click"/>
+                                <Button x:Name="ThemeSkyBtn" Content="Sương Mai" Classes="choice" FontSize="9.1" Margin="1,0,1,0" Click="ThemeSky_Click"/>
+                                <Button x:Name="ThemeDarkBtn" Content="Tối" Classes="choice" Margin="2,0,0,0" Click="ThemeDark_Click"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="3">
+                                <Button x:Name="ThemeRedBtn" Content="Đỏ Cung Đình" Classes="choice" FontSize="9.2" Margin="0,0,2,0" Click="ThemeRed_Click"/>
+                                <Button x:Name="ThemeJadeBtn" Content="Ngọc Bích" Classes="choice" FontSize="9.2" Margin="1,0,1,0" Click="ThemeJade_Click"/>
+                                <Button x:Name="ThemeLacquerBtn" Content="Sơn Mài Vàng" Classes="choice" FontSize="9.2" Margin="2,0,0,0" Click="ThemeLacquer_Click"/>
+                            </UniformGrid>
 
-                        <!-- Reminders, Alert Position & DND -->
-                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="NHẮC VIỆC (reminders.json)" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
-                                <UniformGrid Columns="3">
-                                    <Button x:Name="RemViewDayBtn" Content="Theo ngày" Classes="choice" Margin="0,0,2,0" Click="RemViewDay_Click"/>
-                                    <Button x:Name="RemViewWeekBtn" Content="Theo tuần" Classes="choice" Margin="2,0,2,0" Click="RemViewWeek_Click"/>
-                                    <Button x:Name="RemViewAllBtn" Content="Tất cả" Classes="choice" Margin="2,0,0,0" Click="RemViewAll_Click"/>
-                                </UniformGrid>
-                                <Grid ColumnDefinitions="*,4,*,4,Auto">
-                                    <Button x:Name="AlertCenterBtn" Grid.Column="0" Content="Giữa màn hình" Classes="choice" Click="AlertCenter_Click"/>
-                                    <Button x:Name="AlertCornerBtn" Grid.Column="2" Content="Dưới đồng hồ (trên)" ToolTip.Tip="Hiện phía dưới đồng hồ ngày giờ ở giữa mép trên màn hình Ubuntu 26" Classes="choice" FontSize="9.1" Click="AlertCorner_Click"/>
-                                    <Button Grid.Column="4" Classes="choice" Padding="8,4" Click="TestReminderAlert_Click">
-                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                            <Viewbox Width="12" Height="12">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="M 6.5,9 A 5.5,5.5 0 0 1 17.5,9 C 17.5,14 19.5,16 19.5,16 L 4.5,16 C 4.5,16 6.5,14 6.5,9 Z M 10,19.5 A 2.1,2.1 0 0 0 14,19.5" Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"/>
-                                                </Canvas>
-                                            </Viewbox>
-                                            <TextBlock Text="Thử" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
-                                </Grid>
-                                <CheckBox x:Name="DndModeCheck" Content="Không làm phiền (tắt bảng nhắc khi họp/trình chiếu)" FontSize="9.9" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="DndModeCheck_Changed"/>
-                                <CheckBox x:Name="AutoGoogleCalCheck" Content="Lưu thêm lên Google Calendar khi tạo nhắc" FontSize="9.9" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                            </StackPanel>
-                        </Border>
+                            <TextBlock Text="Kiểu khung viền (tự đồng bộ màu chủ đề)" FontSize="9.4" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                            <UniformGrid Columns="5">
+                                <Button x:Name="FrameModernBtn" Content="Hiện đại" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="0,0,2,0" Click="FrameModern_Click"/>
+                                <Button x:Name="FrameBorderlessBtn" Content="Ko viền" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="1,0,1,0" Click="FrameBorderless_Click"/>
+                                <Button x:Name="FrameGoldBtn" Content="Ánh kim" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="1,0,1,0" Click="FrameGold_Click"/>
+                                <Button x:Name="FrameSharpBtn" Content="Vuông" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="1,0,1,0" Click="FrameSharp_Click"/>
+                                <Button x:Name="FrameClassicBtn" Content="Hồi văn" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="2,0,0,0" Click="FrameClassic_Click"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="5">
+                                <Button x:Name="FrameLongevityBtn" Content="Chữ Thọ" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="0,0,2,0" Click="FrameLongevity_Click"/>
+                                <Button x:Name="FrameLotusBtn" Content="Hoa Sen" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="1,0,1,0" Click="FrameLotus_Click"/>
+                                <Button x:Name="FrameDongSonBtn" Content="Trống Đồng" Classes="choice" FontSize="8.1" Padding="1,3.5" Margin="1,0,1,0" Click="FrameDongSon_Click"/>
+                                <Button x:Name="FrameBambooBtn" Content="Trúc Lâm" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="1,0,1,0" Click="FrameBamboo_Click"/>
+                                <Button x:Name="FrameImperialBtn" Content="Cung Đình" Classes="choice" FontSize="8.4" Padding="1,3.5" Margin="2,0,0,0" Click="FrameImperial_Click"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="5">
+                                <Button x:Name="FrameCloudBtn" Content="Mây Trời" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="0,0,2,0" Click="FrameCloud_Click"/>
+                                <Button x:Name="FrameCoinBtn" Content="Kim Tiền" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="1,0,1,0" Click="FrameCoin_Click"/>
+                                <Button x:Name="FrameApricotBtn" Content="Hoa Mai" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="1,0,1,0" Click="FrameApricot_Click"/>
+                                <Button x:Name="FrameScrollBtn" Content="Cuốn Thư" Classes="choice" FontSize="8.6" Padding="1,3.5" Margin="1,0,1,0" Click="FrameScroll_Click"/>
+                                <Button x:Name="FrameLacqueredBtn" Content="Sơn Mài" Classes="choice" FontSize="8.8" Padding="1,3.5" Margin="2,0,0,0" Click="FrameLacquered_Click"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
 
-                        <!-- Desktop, Ubuntu System & Backup/Restore -->
-                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,7">
+                    <StackPanel Grid.Column="2" Spacing="8">
+                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
                             <StackPanel Spacing="5.5">
-                                <TextBlock Text="DESKTOP, HỆ THỐNG &amp; SAO LƯU" FontSize="9.3" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
-                                <UniformGrid Columns="2">
-                                    <Button x:Name="LayerNormalBtn" Content="Cửa sổ thường" Classes="choice" Margin="0,0,3,0" Click="LayerNormal_Click"/>
-                                    <Button x:Name="LayerTopBtn" Content="Luôn trên cùng" Classes="choice" Margin="3,0,0,0" Click="LayerTop_Click"/>
+                                <TextBlock Text="ẢNH NỀN DI SẢN VIỆT NAM (30 TẤM)" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                                <UniformGrid Columns="3">
+                                    <Button x:Name="BgNoneBtn" Content="Không dùng" Classes="choice" Margin="0,0,2,0" Click="BgNone_Click"/>
+                                    <Button x:Name="BgRandomBtn" Content="Ngẫu nhiên" Classes="choice" Margin="2,0,2,0" Click="BgRandom_Click"/>
+                                    <Button x:Name="BgFixedBtn" Content="Cố định" Classes="choice" Margin="2,0,0,0" Click="BgFixed_Click"/>
                                 </UniformGrid>
-                                <CheckBox x:Name="StartupCheck" Content="Tự động khởi động cùng Ubuntu" FontSize="10.2" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <CheckBox x:Name="AutoUpdateCheck" Content="Tự động kiểm tra bản cập nhật mới" FontSize="9.8" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="AutoUpdateCheck_Changed"/>
-                                <CheckBox x:Name="DesktopEffectsCheck" Content="Hiệu ứng toàn màn hình dịp Tết, 30/4, Trung Thu &amp; Noel" FontSize="9.8" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="DesktopEffectsCheck_Changed"/>
+                                <Grid x:Name="BgActiveControlsGrid" ColumnDefinitions="Auto,*">
+                                    <Border Width="58" Height="42" CornerRadius="7" ClipToBounds="True" BorderBrush="{DynamicResource AccentGoldBrush}" BorderThickness="1" Margin="0,0,8,0">
+                                        <Image x:Name="BgThumbnailImage" Stretch="UniformToFill"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                        <Grid x:Name="BgRandomRow" ColumnDefinitions="*,Auto">
+                                            <TextBlock x:Name="BgRandomCurrentText" FontSize="9.6" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <Button Grid.Column="1" Content="Đổi" Classes="choice" Width="44" Margin="4,0,0,0" Click="ShuffleBg_Click"/>
+                                        </Grid>
+                                        <Grid x:Name="BgFixedRow" IsVisible="False" ColumnDefinitions="Auto,*,Auto">
+                                            <Button Grid.Column="0" Content="‹" Classes="choice" Width="24" Margin="0,0,3,0" Click="PrevBg_Click"/>
+                                            <ComboBox x:Name="BgPickerCombo" Grid.Column="1" FontSize="9.8" SelectionChanged="BgPickerCombo_SelectionChanged"/>
+                                            <Button Grid.Column="2" Content="›" Classes="choice" Width="24" Margin="3,0,0,0" Click="NextBg_Click"/>
+                                        </Grid>
+                                        <StackPanel>
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Text="Độ rõ ảnh nền" FontSize="9.4" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                <TextBlock x:Name="BgOpacityValueText" Grid.Column="1" Text="45%" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                            <Slider x:Name="BgOpacitySlider" Minimum="0.15" Maximum="0.80" ValueChanged="BgOpacitySlider_ValueChanged"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="ĐỘ MỜ NỀN &amp; CHỮ" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Độ rõ nền lịch" FontSize="9.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="OpacityValueText" Grid.Column="1" Text="94%" FontSize="9.8" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                </Grid>
+                                <Slider x:Name="OpacitySlider" Minimum="0.0" Maximum="1.0" ValueChanged="OpacitySlider_ValueChanged"/>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Độ rõ chữ" FontSize="9.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="TextOpacityValueText" Grid.Column="1" Text="100%" FontSize="9.8" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                </Grid>
+                                <Slider x:Name="TextOpacitySlider" Minimum="0.25" Maximum="1.0" ValueChanged="TextOpacitySlider_ValueChanged"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- TAB 3: NHẮC VIỆC & LỄ HỘI -->
+                <Grid x:Name="TabReminderPanel" IsVisible="False" ColumnDefinitions="*,10,*">
+                    <Border Grid.Column="0" Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="NHẮC VIỆC &amp; ĐỒNG BỘ (reminders.json)" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                            <UniformGrid Columns="3">
+                                <Button x:Name="RemViewDayBtn" Content="Theo ngày" Classes="choice" Margin="0,0,2,0" Click="RemViewDay_Click"/>
+                                <Button x:Name="RemViewWeekBtn" Content="Theo tuần" Classes="choice" Margin="2,0,2,0" Click="RemViewWeek_Click"/>
+                                <Button x:Name="RemViewAllBtn" Content="Tất cả" Classes="choice" Margin="2,0,0,0" Click="RemViewAll_Click"/>
+                            </UniformGrid>
+                            <TextBlock Text="Vị trí hiện bảng nhắc khi đến giờ" FontSize="9.4" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <Grid ColumnDefinitions="*,4,*,4,Auto">
+                                <Button x:Name="AlertCenterBtn" Grid.Column="0" Content="Giữa màn hình" Classes="choice" Click="AlertCenter_Click"/>
+                                <Button x:Name="AlertCornerBtn" Grid.Column="2" Content="Dưới đồng hồ" ToolTip.Tip="Hiện phía dưới đồng hồ ngày giờ ở giữa mép trên màn hình Ubuntu" Classes="choice" FontSize="9.2" Click="AlertCorner_Click"/>
+                                <Button Grid.Column="4" Content="Thử" Classes="choice" Padding="9,4.5" Click="TestReminderAlert_Click"/>
+                            </Grid>
+                            <CheckBox x:Name="DndModeCheck" Content="Không làm phiền (tắt nhắc &amp; hiệu ứng khi họp)" FontSize="9.8" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="DndModeCheck_Changed"/>
+                            <CheckBox x:Name="AutoGoogleCalCheck" Content="Tự mở Google Calendar khi tạo nhắc mới" FontSize="9.8" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="HIỆU ỨNG LỄ HỘI TOÀN MÀN HÌNH" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                            <CheckBox x:Name="DesktopEffectsCheck" Content="Tự phát dịp Tết, 30/4, Trung Thu &amp; Noel" FontSize="9.8" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="DesktopEffectsCheck_Changed"/>
+                            <StackPanel x:Name="CelebrationAudioSection" Spacing="4">
                                 <Grid ColumnDefinitions="Auto,6,*,Auto">
                                     <CheckBox x:Name="CelebrationSoundCheck" Grid.Column="0" Content="Âm thanh lễ hội" FontSize="9.6" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="CelebrationSoundCheck_Changed"/>
                                     <Slider x:Name="CelebrationVolumeSlider" Grid.Column="2" Minimum="0.10" Maximum="1.0" VerticalAlignment="Center" ValueChanged="CelebrationVolumeSlider_ValueChanged"/>
                                     <TextBlock x:Name="CelebrationVolumeValueText" Grid.Column="3" Text="65%" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="5,0,0,0" VerticalAlignment="Center"/>
                                 </Grid>
-                                <UniformGrid Columns="5">
-                                    <Button Content="Tết" Classes="choice" FontSize="9.2" Padding="2,3" Margin="0,0,2,0" Click="PreviewTetEffect_Click"/>
-                                    <Button Content="30/4" Classes="choice" FontSize="9.2" Padding="2,3" Margin="1,0,1,0" Click="Preview30AprilEffect_Click"/>
-                                    <Button Content="Trung Thu" Classes="choice" FontSize="8.8" Padding="1,3" Margin="1,0,1,0" Click="PreviewMidAutumnEffect_Click"/>
-                                    <Button Content="Noel" Classes="choice" FontSize="9.2" Padding="2,3" Margin="1,0,1,0" Click="PreviewChristmasEffect_Click"/>
-                                    <Button Content="Dừng" Classes="choice" FontSize="9.2" Padding="2,3" Margin="2,0,0,0" Click="StopEffects_Click"/>
-                                </UniformGrid>
+                            </StackPanel>
+                            <TextBlock Text="Xem thử hiệu ứng ngay" FontSize="9.4" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <UniformGrid Columns="5">
+                                <Button Content="Tết" Classes="choice" FontSize="9.2" Padding="2,3.5" Margin="0,0,2,0" Click="PreviewTetEffect_Click"/>
+                                <Button Content="30/4" Classes="choice" FontSize="9.2" Padding="2,3.5" Margin="1,0,1,0" Click="Preview30AprilEffect_Click"/>
+                                <Button Content="Trung Thu" Classes="choice" FontSize="8.6" Padding="1,3.5" Margin="1,0,1,0" Click="PreviewMidAutumnEffect_Click"/>
+                                <Button Content="Noel" Classes="choice" FontSize="9.2" Padding="2,3.5" Margin="1,0,1,0" Click="PreviewChristmasEffect_Click"/>
+                                <Button Content="Dừng" Classes="choice" FontSize="9.2" Padding="2,3.5" Margin="2,0,0,0" Click="StopEffects_Click"/>
+                            </UniformGrid>
+                            <TextBlock Text="Tự phát vào các khung giờ lễ đẹp (Tết, 30/4, 2/9, Trung Thu, Noel); có thể tắt nhanh bằng phím Esc hoặc nút X." FontSize="9" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- TAB 4: HỆ THỐNG, SAO LƯU & CẬP NHẬT -->
+                <Grid x:Name="TabSystemPanel" IsVisible="False" ColumnDefinitions="*,10,*">
+                    <Border Grid.Column="0" Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                        <StackPanel Spacing="6.5">
+                            <TextBlock Text="DESKTOP &amp; KHỞI ĐỘNG UBUNTU" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                            <UniformGrid Columns="2">
+                                <Button x:Name="LayerNormalBtn" Content="Cửa sổ thường" Classes="choice" Margin="0,0,3,0" Click="LayerNormal_Click"/>
+                                <Button x:Name="LayerTopBtn" Content="Luôn trên cùng" Classes="choice" Margin="3,0,0,0" Click="LayerTop_Click"/>
+                            </UniformGrid>
+                            <CheckBox x:Name="StartupCheck" Content="Tự động khởi động cùng Ubuntu" FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <Button Content="Tạo biểu tượng mở nhanh (Desktop Shortcut)" Classes="choice" Padding="8,5.5" Click="CreateShortcut_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Spacing="8">
+                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                            <StackPanel Spacing="5.5">
+                                <TextBlock Text="SAO LƯU &amp; KHÔI PHỤC (.JSON)" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                                <TextBlock Text="Xuất trọn bộ cài đặt và lịch nhắc việc dùng chung giữa Windows &amp; Ubuntu." FontSize="9.2" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                                 <UniformGrid Columns="2">
-                                    <Button Classes="choice" Padding="6,4.5" Margin="0,0,3,0" Click="CreateShortcut_Click">
-                                        <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Viewbox Width="12" Height="12">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="M 12,17 L 12,22 M 5,17 L 19,17 L 17,12 L 17,6 L 18.5,4 L 5.5,4 L 7,6 L 7,12 Z" Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"/>
-                                                </Canvas>
-                                            </Viewbox>
-                                            <TextBlock Text="Tạo shortcut" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button x:Name="CheckUpdateBtn" Classes="choice" Padding="6,4.5" Margin="3,0,0,0" Click="CheckUpdateNow_Click">
-                                        <TextBlock x:Name="CheckUpdateBtnText" Text="Kiểm tra cập nhật" VerticalAlignment="Center"/>
-                                    </Button>
+                                    <Button Content="Xuất bản sao lưu" Classes="choice" Margin="0,0,3,0" Click="ExportBackup_Click"/>
+                                    <Button Content="Khôi phục từ file" Classes="choice" Margin="3,0,0,0" Click="ImportBackup_Click"/>
                                 </UniformGrid>
-                                <UniformGrid Columns="2">
-                                    <Button Content="Sao lưu (.json)" Classes="choice" Margin="0,0,3,0" ToolTip.Tip="Xuất toàn bộ cài đặt và lịch nhắc việc ra 1 file JSON (dùng chung được giữa Windows &amp; Ubuntu)" Click="ExportBackup_Click"/>
-                                    <Button Content="Khôi phục (.json)" Classes="choice" Margin="3,0,0,0" ToolTip.Tip="Khôi phục cài đặt và nhắc việc từ file sao lưu" Click="ImportBackup_Click"/>
-                                </UniformGrid>
-                                <TextBlock x:Name="SystemStatusText" IsVisible="False" FontSize="9.3" Foreground="{DynamicResource HoangDaoBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource WidgetCardBrush}" BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                            <StackPanel Spacing="5.5">
+                                <TextBlock Text="CẬP NHẬT PHIÊN BẢN MỚI" FontSize="9.4" FontWeight="Bold" Foreground="{DynamicResource AccentGoldBrush}"/>
+                                <CheckBox x:Name="AutoUpdateCheck" Content="Tự động kiểm tra bản cập nhật mới" FontSize="9.8" Foreground="{DynamicResource TextPrimaryBrush}" IsCheckedChanged="AutoUpdateCheck_Changed"/>
+                                <Button x:Name="CheckUpdateBtn" Classes="choice" Padding="8,5" Click="CheckUpdateNow_Click">
+                                    <TextBlock x:Name="CheckUpdateBtnText" Text="Kiểm tra cập nhật ngay" VerticalAlignment="Center"/>
+                                </Button>
+                                <TextBlock x:Name="SystemStatusText" IsVisible="False" FontSize="9.2" Foreground="{DynamicResource HoangDaoBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
+                </Grid>
                 </Grid>
 
                 <!-- Footer -->
                 <Border BorderBrush="{DynamicResource GridLineBrush}" BorderThickness="0,1,0,0" Padding="0,7,0,0">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <Button Grid.Column="0" Content="Đặt lại vị trí" Classes="choice" Width="104" Padding="8,5" Click="ResetPosition_Click"/>
-                        <TextBlock x:Name="AuthorVersionText" Grid.Column="1" Text="v2.5.0 · Tác giả: hophuonglam@outlook.com" FontSize="9.8" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <Button Grid.Column="2" Content="Áp dụng" Classes="choice" Width="96" Padding="14,5" Background="{DynamicResource TodayBgBrush}" Foreground="{DynamicResource TodayTextBrush}" Click="ApplyButton_Click"/>
+                        <TextBlock x:Name="AuthorVersionText" Grid.Column="1" Text="v2.6.0 · Tác giả: hophuonglam@outlook.com" FontSize="9.6" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                            <Button Content="Hủy" Classes="choice" Width="68" Padding="10,5" Click="CloseButton_Click"/>
+                            <Button Content="Áp dụng" Classes="choice" Width="88" Padding="12,5" Background="{DynamicResource TodayBgBrush}" Foreground="{DynamicResource TodayTextBrush}" Click="ApplyButton_Click"/>
+                        </StackPanel>
                     </Grid>
                 </Border>
             </StackPanel>

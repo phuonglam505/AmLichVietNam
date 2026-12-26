@@ -40,6 +40,8 @@ public partial class SettingsWindow : Window
     private bool _draftDesktopEffects;
     private bool _draftCelebrationSound;
     private double _draftCelebrationVolume;
+    private bool _draftShowDailyProverb;
+    private int _activeTabIndex;
 
     public SettingsWindow()
     {
@@ -96,7 +98,8 @@ public partial class SettingsWindow : Window
         DoNotDisturbMode = s.DoNotDisturbMode,
         EnableDesktopCelebrationEffects = s.EnableDesktopCelebrationEffects,
         EnableCelebrationSound = s.EnableCelebrationSound,
-        CelebrationVolume = s.CelebrationVolume
+        CelebrationVolume = s.CelebrationVolume,
+        ShowDailyProverb = s.ShowDailyProverb
     };
 
     private void PositionBesideHost()
@@ -135,6 +138,7 @@ public partial class SettingsWindow : Window
         _draftDesktopEffects = s.EnableDesktopCelebrationEffects;
         _draftCelebrationSound = s.EnableCelebrationSound;
         _draftCelebrationVolume = Math.Clamp(s.CelebrationVolume, 0.10, 1.0);
+        _draftShowDailyProverb = s.ShowDailyProverb;
 
         OpacitySlider.Value = _draftOpacity;
         OpacityValueText.Text = $"{(int)Math.Round(_draftOpacity * 100)}%";
@@ -152,12 +156,33 @@ public partial class SettingsWindow : Window
         DndModeCheck.IsChecked = _draftDndMode;
         DesktopEffectsCheck.IsChecked = _draftDesktopEffects;
         CelebrationSoundCheck.IsChecked = _draftCelebrationSound;
+        ShowDailyProverbCheck.IsChecked = _draftShowDailyProverb;
         CelebrationVolumeSlider.Value = _draftCelebrationVolume;
         CelebrationVolumeValueText.Text = $"{(int)Math.Round(_draftCelebrationVolume * 100)}%";
+        CelebrationAudioSection.IsVisible = _draftDesktopEffects;
 
+        ApplyActiveTabVisuals();
         RefreshVisuals();
         _isSyncing = false;
     }
+
+    private void ApplyActiveTabVisuals()
+    {
+        TabLayoutPanel.IsVisible = _activeTabIndex == 0;
+        TabThemePanel.IsVisible = _activeTabIndex == 1;
+        TabReminderPanel.IsVisible = _activeTabIndex == 2;
+        TabSystemPanel.IsVisible = _activeTabIndex == 3;
+
+        SetBtn(TabLayoutBtn, _activeTabIndex == 0);
+        SetBtn(TabThemeBtn, _activeTabIndex == 1);
+        SetBtn(TabReminderBtn, _activeTabIndex == 2);
+        SetBtn(TabSystemBtn, _activeTabIndex == 3);
+    }
+
+    private void TabLayout_Click(object? s, RoutedEventArgs e) { _activeTabIndex = 0; ApplyActiveTabVisuals(); }
+    private void TabTheme_Click(object? s, RoutedEventArgs e) { _activeTabIndex = 1; ApplyActiveTabVisuals(); }
+    private void TabReminder_Click(object? s, RoutedEventArgs e) { _activeTabIndex = 2; ApplyActiveTabVisuals(); }
+    private void TabSystem_Click(object? s, RoutedEventArgs e) { _activeTabIndex = 3; ApplyActiveTabVisuals(); }
 
     public void UpdateResolvedLocationStatus(string? loc)
     {
@@ -179,23 +204,28 @@ public partial class SettingsWindow : Window
     private void RefreshVisuals()
     {
         bool isCircular = _draftShape == WidgetShapeStyle.CircularMedallion;
+        bool isCompactCustom = isCircular || _draftShape is WidgetShapeStyle.TearOffBloc or WidgetShapeStyle.VerticalScroll or WidgetShapeStyle.MoonPhase;
 
         // Shape-aware option guards
-        if (isCircular)
+        if (isCompactCustom)
         {
             if (_draftDisplayMode is WidgetDisplayMode.FullCalendar or WidgetDisplayMode.AuspiciousInfo)
                 _draftDisplayMode = WidgetDisplayMode.ClockRemindersAndWeather;
-            if (_draftFrameStyle == WidgetFrameStyle.SharpMinimal)
-                _draftFrameStyle = WidgetFrameStyle.ClassicDouble;
         }
+        if (isCircular && _draftFrameStyle == WidgetFrameStyle.SharpMinimal)
+            _draftFrameStyle = WidgetFrameStyle.ClassicDouble;
 
         SetBtn(ShapeVerticalBtn, _draftShape is WidgetShapeStyle.Rectangle or WidgetShapeStyle.ArchDome);
         SetBtn(ShapeOctagonBtn, _draftShape == WidgetShapeStyle.OctagonChamfer);
         SetBtn(ShapeHorizontalBtn, _draftShape == WidgetShapeStyle.HorizontalWide);
         SetBtn(ShapeCircularBtn, _draftShape == WidgetShapeStyle.CircularMedallion);
+        SetBtn(ShapeBlocBtn, _draftShape == WidgetShapeStyle.TearOffBloc);
+        SetBtn(ShapeScrollBtn, _draftShape == WidgetShapeStyle.VerticalScroll);
+        SetBtn(ShapeMoonBtn, _draftShape == WidgetShapeStyle.MoonPhase);
 
-        ModeAuspiciousBtn.IsVisible = !isCircular;
-        ModeFullBtn.IsVisible = !isCircular;
+        ModeAuspiciousBtn.IsVisible = !isCompactCustom;
+        ModeFullBtn.IsVisible = !isCompactCustom;
+        DisplayModeGrid.Columns = isCompactCustom ? 2 : 4;
         FrameSharpBtn.IsEnabled = !isCircular;
         FrameSharpBtn.Opacity = isCircular ? 0.38 : 1.0;
 
@@ -204,16 +234,41 @@ public partial class SettingsWindow : Window
         SetBtn(ModeWeatherBtn, _draftDisplayMode == WidgetDisplayMode.ClockRemindersAndWeather);
         SetBtn(ModeFullBtn, _draftDisplayMode == WidgetDisplayMode.FullCalendar);
 
-        ModeHintText.Text = _draftDisplayMode switch
+        ModeHintText.Text = _draftShape switch
         {
-            WidgetDisplayMode.ClockAndReminders => "Gọn: Dương/Âm lịch, Đồng hồ & Nhắc việc.",
-            WidgetDisplayMode.AuspiciousInfo => "Hoàng đạo: Mệnh ngày, Giờ hoàng đạo, Tuổi xung & Nhắc việc.",
-            WidgetDisplayMode.ClockRemindersAndWeather => "Thời tiết: Đồng hồ, Thời tiết + Dự báo 5 ngày & Nhắc việc.",
-            _ => "Đầy đủ: Thời tiết, Hoàng đạo, Lịch tháng & Nhắc việc."
+            WidgetShapeStyle.TearOffBloc => "Lịch Xé Bloc: Gáy đồng bộ màu khung, lịch tuần T2–CN & Nhắc việc.",
+            WidgetShapeStyle.VerticalScroll => "Cuốn Thư Dọc: Trục tranh thư pháp mảnh gọn sát mép màn hình.",
+            WidgetShapeStyle.MoonPhase => "Tuần Trăng: Pha Mặt Trăng thiên văn theo ngày Âm & đếm ngược Rằm.",
+            _ => _draftDisplayMode switch
+            {
+                WidgetDisplayMode.ClockAndReminders => "Gọn: Dương/Âm lịch, Đồng hồ & Nhắc việc.",
+                WidgetDisplayMode.AuspiciousInfo => "Hoàng đạo: Mệnh ngày, Giờ hoàng đạo, Tuổi xung & Nhắc việc.",
+                WidgetDisplayMode.ClockRemindersAndWeather => "Thời tiết: Đồng hồ, Thời tiết + Dự báo 5 ngày & Nhắc việc.",
+                _ => "Đầy đủ: Thời tiết, Hoàng đạo, Lịch tháng & Nhắc việc."
+            }
         };
 
         bool usesWeather = _draftDisplayMode is WidgetDisplayMode.ClockRemindersAndWeather or WidgetDisplayMode.FullCalendar;
         WeatherLocationCard.IsVisible = usesWeather;
+
+        // Show Daily Proverb toggle ONLY on shapes that support it; completely hide on Hình Tròn & Cuốn Thư!
+        bool supportsProverbToggle = _draftShape is WidgetShapeStyle.Rectangle
+            or WidgetShapeStyle.ArchDome
+            or WidgetShapeStyle.OctagonChamfer
+            or WidgetShapeStyle.HorizontalWide
+            or WidgetShapeStyle.TearOffBloc
+            or WidgetShapeStyle.MoonPhase;
+        ShowDailyProverbCheck.IsVisible = supportsProverbToggle;
+        if (supportsProverbToggle)
+        {
+            ShowDailyProverbCheck.Content = _draftShape switch
+            {
+                WidgetShapeStyle.HorizontalWide => "Hiện Ca dao – Tục ngữ (phía trên Nhắc việc)",
+                WidgetShapeStyle.TearOffBloc => "Hiện Ca dao – Tục ngữ trên tờ lịch Bloc",
+                WidgetShapeStyle.MoonPhase => "Hiện Ca dao – Tục ngữ (phía trên Thời tiết)",
+                _ => "Hiện Ca dao – Tục ngữ (phía trên Thời tiết)"
+            };
+        }
 
         SetBtn(BgNoneBtn, _draftBgMode == WidgetBackgroundMode.None);
         SetBtn(BgRandomBtn, _draftBgMode == WidgetBackgroundMode.Random);
@@ -275,22 +330,24 @@ public partial class SettingsWindow : Window
         SetBtn(AlertCornerBtn, _draftAlertPosition == ReminderAlertPosition.BottomRightCorner);
         SetBtn(LayerNormalBtn, _draftLayerMode != WidgetLayerMode.AlwaysOnTop);
         SetBtn(LayerTopBtn, _draftLayerMode == WidgetLayerMode.AlwaysOnTop);
+        CelebrationAudioSection.IsVisible = _draftDesktopEffects;
+        ApplyActiveTabVisuals();
     }
 
     private void PushPreview()
     {
-        if (_draftShape == WidgetShapeStyle.CircularMedallion)
+        if (_draftShape is WidgetShapeStyle.CircularMedallion or WidgetShapeStyle.TearOffBloc or WidgetShapeStyle.VerticalScroll or WidgetShapeStyle.MoonPhase)
         {
             if (_draftDisplayMode is WidgetDisplayMode.FullCalendar or WidgetDisplayMode.AuspiciousInfo)
                 _draftDisplayMode = WidgetDisplayMode.ClockRemindersAndWeather;
-            if (_draftFrameStyle == WidgetFrameStyle.SharpMinimal)
-                _draftFrameStyle = WidgetFrameStyle.ClassicDouble;
         }
+        if (_draftShape == WidgetShapeStyle.CircularMedallion && _draftFrameStyle == WidgetFrameStyle.SharpMinimal)
+            _draftFrameStyle = WidgetFrameStyle.ClassicDouble;
 
         _host.PreviewSettings(
             _draftShape, _draftDisplayMode, _draftTheme, _draftLayerMode, _draftOpacity, _draftTextOpacity,
             _draftFrameStyle, _draftFontStyle, _draftSizeScale, _draftBgMode, _draftFixedBgIndex, _draftBgOpacity,
-            _draftAlertPosition, _draftRemFilter, _draftDndMode, _draftDesktopEffects, _draftCelebrationSound, _draftCelebrationVolume);
+            _draftAlertPosition, _draftRemFilter, _draftDndMode, _draftDesktopEffects, _draftCelebrationSound, _draftCelebrationVolume, _draftShowDailyProverb);
         RefreshVisuals();
     }
 
@@ -303,6 +360,10 @@ public partial class SettingsWindow : Window
     private void ShapeOctagon_Click(object? s, RoutedEventArgs e) { _draftShape = WidgetShapeStyle.OctagonChamfer; PushPreview(); }
     private void ShapeHorizontal_Click(object? s, RoutedEventArgs e) { _draftShape = WidgetShapeStyle.HorizontalWide; PushPreview(); }
     private void ShapeCircular_Click(object? s, RoutedEventArgs e) { _draftShape = WidgetShapeStyle.CircularMedallion; PushPreview(); }
+    private void ShapeBloc_Click(object? s, RoutedEventArgs e) { _draftShape = WidgetShapeStyle.TearOffBloc; PushPreview(); }
+    private void ShapeScroll_Click(object? s, RoutedEventArgs e) { _draftShape = WidgetShapeStyle.VerticalScroll; PushPreview(); }
+    private void ShapeMoon_Click(object? s, RoutedEventArgs e) { _draftShape = WidgetShapeStyle.MoonPhase; PushPreview(); }
+    private void ShowDailyProverbCheck_Changed(object? s, RoutedEventArgs e) { if (_isSyncing) return; _draftShowDailyProverb = ShowDailyProverbCheck.IsChecked == true; PushPreview(); }
 
     private void ModeClock_Click(object? s, RoutedEventArgs e) { _draftDisplayMode = WidgetDisplayMode.ClockAndReminders; PushPreview(); }
     private void ModeAuspicious_Click(object? s, RoutedEventArgs e) { _draftDisplayMode = WidgetDisplayMode.AuspiciousInfo; PushPreview(); }
@@ -475,11 +536,12 @@ public partial class SettingsWindow : Window
         _draftDndMode = DndModeCheck.IsChecked == true;
         _draftDesktopEffects = DesktopEffectsCheck.IsChecked == true;
         _draftCelebrationSound = CelebrationSoundCheck.IsChecked == true;
+        _draftShowDailyProverb = ShowDailyProverbCheck.IsChecked == true;
         _host.CommitSettings(
             _draftShape, _draftDisplayMode, _draftTheme, _draftLayerMode, _draftOpacity, _draftTextOpacity,
             _draftFrameStyle, _draftFontStyle, _draftSizeScale, _draftStartup, (WeatherCityBox.Text ?? string.Empty).Trim(),
             _draftBgMode, _draftFixedBgIndex, _draftBgOpacity, _draftAlertPosition, _draftRemFilter,
-            _draftCustomFolder, _draftAutoGCal, _draftDndMode, _draftDesktopEffects, _draftCelebrationSound, _draftCelebrationVolume);
+            _draftCustomFolder, _draftAutoGCal, _draftDndMode, _draftDesktopEffects, _draftCelebrationSound, _draftCelebrationVolume, _draftShowDailyProverb);
         _isCommitted = true;
         Close();
     }

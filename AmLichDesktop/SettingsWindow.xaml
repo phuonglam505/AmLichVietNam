@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Cài đặt · Âm Lịch Desktop"
         Icon="pack://application:,,,/Assets/app-logo.png"
-        Width="682"
+        Width="668"
         SizeToContent="Height"
         WindowStartupLocation="Manual"
         WindowStyle="None"
@@ -75,6 +75,12 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="SettingsTabBtnStyle" TargetType="Button" BasedOn="{StaticResource SettingsChoiceBtnStyle}">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="10.8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
     </Window.Resources>
 
     <Grid x:Name="SettingsRootGrid" Margin="12">
@@ -126,91 +132,338 @@
                     </Grid>
                 </Border>
 
-                <!-- Sleek 2-Column Body (compact height ~440px, zero scrollbars even on 720p/768p screens!) -->
+                <!-- 4 Logical Category Tabs -->
+                <Border Background="{DynamicResource WidgetCardBrush}"
+                        BorderBrush="{DynamicResource GridLineBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="4"
+                        Margin="12,10,12,0">
+                    <UniformGrid Columns="4">
+                        <Button x:Name="TabLayoutBtn" Margin="0,0,2,0" Style="{StaticResource SettingsTabBtnStyle}" Click="TabLayout_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE80A;" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock Text="Bố cục" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="TabThemeBtn" Margin="2,0,2,0" Style="{StaticResource SettingsTabBtnStyle}" Click="TabTheme_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE790;" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock Text="Giao diện" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="TabReminderBtn" Margin="2,0,2,0" Style="{StaticResource SettingsTabBtnStyle}" Click="TabReminder_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xEA8F;" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock Text="Nhắc việc &amp; Lễ" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="TabSystemBtn" Margin="2,0,0,0" Style="{StaticResource SettingsTabBtnStyle}" Click="TabSystem_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE713;" FontSize="11" Foreground="{DynamicResource AccentGoldBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock Text="Hệ thống" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                </Border>
+
+                <!-- Tab Body (Compact, Balanced 2-Column Content with Steady Height across all 4 Tabs) -->
                 <StackPanel Margin="12,10,12,10">
-                    <Grid>
+                    <Grid MinHeight="316">
+
+                    <!-- ==================================================== -->
+                    <!-- TAB 1: BỐ CỤC & HIỂN THỊ                             -->
+                    <!-- ==================================================== -->
+                    <Grid x:Name="TabLayoutPanel" Visibility="Visible">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="10"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- ================= LEFT COLUMN ================= -->
-                        <StackPanel Grid.Column="0">
-                            <!-- Card 1: Widget Shape FIRST, then Context-Aware Display Mode -->
+                        <!-- Left: 7 Shapes + Context-Aware Display Mode + Daily Proverb -->
+                        <Border Grid.Column="0"
+                                Background="{DynamicResource WidgetCardBrush}"
+                                BorderBrush="{DynamicResource GridLineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,9"
+                                VerticalAlignment="Stretch">
+                            <StackPanel>
+                                <TextBlock Text="HÌNH DÁNG LỊCH (7 KIỂU DÁNG)"
+                                           FontSize="9.6"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentGoldBrush}"
+                                           Margin="0,0,0,6"/>
+                                <UniformGrid Columns="4" Margin="0,0,0,4">
+                                    <Button x:Name="ShapeRectBtn" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4.5" FontSize="9.6" ToolTip="Hình chữ nhật đứng truyền thống" Click="ShapeRect_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="7.5" Height="9.5" CornerRadius="1.5" BorderBrush="{DynamicResource AccentGoldBrush}" BorderThickness="1.1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Đứng" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ShapeOctagonBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4.5" FontSize="9.6" ToolTip="Bát Giác Cổ Điển: khung 8 cạnh góc vát, hỗ trợ đủ 15 kiểu khung viền" Click="ShapeOctagon_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Data="M 2.5,0 L 6.5,0 L 9,2.5 L 9,6.5 L 6.5,9 L 2.5,9 L 0,6.5 L 0,2.5 Z" Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="1.1" Width="9" Height="9" Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Bát giác" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ShapeWideBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4.5" FontSize="9.6" ToolTip="Nằm ngang 2 cột gọn thấp cho màn hình rộng" Click="ShapeWide_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="11" Height="7" CornerRadius="1.5" BorderBrush="{DynamicResource AccentGoldBrush}" BorderThickness="1.1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Ngang" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ShapeCircleBtn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4.5" FontSize="9.6" ToolTip="Đồng hồ Tròn số La Mã kèm lịch Âm Dương &amp; nhắc việc trong vòng tròn" Click="ShapeCircle_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="9" Height="9" Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="1.1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Tròn" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                                <UniformGrid Columns="3" Margin="0,0,0,9">
+                                    <Button x:Name="ShapeBlocBtn" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4.5" FontSize="9.5" ToolTip="Lịch Xé Bloc Truyền Thống: gáy đồng bộ khung, lịch tuần T2–CN, ca dao mỗi ngày &amp; hiệu ứng lật tờ" Click="ShapeBloc_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="8" Height="10" CornerRadius="1.5" BorderBrush="{DynamicResource AccentGoldBrush}" BorderThickness="1.1" Margin="0,0,4,0">
+                                                <Border Height="2.6" VerticalAlignment="Top" Background="{DynamicResource AccentGoldBrush}"/>
+                                            </Border>
+                                            <TextBlock Text="Xé Bloc" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ShapeScrollBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4.5" FontSize="9.5" ToolTip="Cuốn Thư Dọc: trục tranh thư pháp mảnh gọn đặt sát mép màn hình" Click="ShapeScroll_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="5.5" Height="10.5" CornerRadius="1" BorderBrush="{DynamicResource AccentGoldBrush}" BorderThickness="1.1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Cuốn Thư" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ShapeMoonBtn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4.5" FontSize="9.5" ToolTip="Tuần Trăng Âm Lịch: mô phỏng đúng pha Mặt Trăng thiên văn theo ngày Âm &amp; đếm ngược ngày Rằm" Click="ShapeMoon_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="☾" FontSize="10.5" Foreground="{DynamicResource AccentGoldBrush}" Margin="0,-1,3.5,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Tuần Trăng" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+
+                                <TextBlock Text="KIỂU HIỂN THỊ NỘI DUNG"
+                                           FontSize="9.6"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentGoldBrush}"
+                                           Margin="0,0,0,5"/>
+                                <UniformGrid x:Name="DisplayModeGrid" Columns="4">
+                                    <Button x:Name="ModeClockBtn" Content="Gọn" Margin="0,0,2,0" Padding="2,4.5" FontSize="9.8" Style="{StaticResource SettingsChoiceBtnStyle}" Click="ModeClock_Click"/>
+                                    <Button x:Name="ModeHoangDaoBtn" Content="Hoàng đạo" Margin="1,0,1,0" Padding="2,4.5" FontSize="9.6" Style="{StaticResource SettingsChoiceBtnStyle}" Click="ModeHoangDao_Click"/>
+                                    <Button x:Name="ModeWeatherBtn" Content="Thời tiết" Margin="1,0,1,0" Padding="2,4.5" FontSize="9.8" Style="{StaticResource SettingsChoiceBtnStyle}" Click="ModeWeather_Click"/>
+                                    <Button x:Name="ModeFullBtn" Content="Đầy đủ" Margin="2,0,0,0" Padding="2,4.5" FontSize="9.8" Style="{StaticResource SettingsChoiceBtnStyle}" Click="ModeFull_Click"/>
+                                </UniformGrid>
+                                <TextBlock x:Name="ModeDescText"
+                                           Text="Đầy đủ: Dương/Âm lịch, Đồng hồ, Thời tiết, Hoàng đạo, Lịch tháng &amp; Nhắc việc."
+                                           FontSize="9.6"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0"/>
+
+                                <CheckBox x:Name="ShowDailyProverbCheck"
+                                          Content="Hiện Ca dao – Tục ngữ (phía trên Thời tiết)"
+                                          Style="{StaticResource FluentToggleSwitchStyle}"
+                                          FontSize="10"
+                                          Margin="0,8,0,0"
+                                          ToolTip="Hiển thị 441+ câu ca dao, tục ngữ Việt Nam đổi theo ngày (nhấn vào khung ca dao trên lịch để xem thêm câu khác)"
+                                          Checked="ShowDailyProverbCheck_Changed"
+                                          Unchecked="ShowDailyProverbCheck_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right: Typography/Scale + Context-Aware Weather Location -->
+                        <StackPanel Grid.Column="2">
                             <Border Background="{DynamicResource WidgetCardBrush}"
                                     BorderBrush="{DynamicResource GridLineBrush}"
                                     BorderThickness="1"
                                     CornerRadius="10"
-                                    Padding="10,8"
+                                    Padding="10,9"
                                     Margin="0,0,0,8">
                                 <StackPanel>
-                                    <TextBlock Text="HÌNH DÁNG LỊCH (4 KIỂU DÁNG)"
-                                               FontSize="9.5"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentGoldBrush}"
-                                               Margin="0,0,0,5"/>
-                                    <UniformGrid Columns="4" Margin="0,0,0,7">
-                                        <Button x:Name="ShapeRectBtn" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4" FontSize="9.6" ToolTip="Hình chữ nhật đứng truyền thống" Click="ShapeRect_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="7.5" Height="9.5" CornerRadius="1.5" BorderBrush="{DynamicResource AccentGoldBrush}" BorderThickness="1.1" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Đứng" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ShapeOctagonBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4" FontSize="9.6" ToolTip="Bát Giác Cổ Điển: khung 8 cạnh góc vát, hỗ trợ đủ 15 kiểu khung viền" Click="ShapeOctagon_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Path Data="M 2.5,0 L 6.5,0 L 9,2.5 L 9,6.5 L 6.5,9 L 2.5,9 L 0,6.5 L 0,2.5 Z" Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="1.1" Width="9" Height="9" Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="Bát giác" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ShapeWideBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4" FontSize="9.6" ToolTip="Nằm ngang 2 cột gọn thấp cho màn hình rộng" Click="ShapeWide_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Width="11" Height="7" CornerRadius="1.5" BorderBrush="{DynamicResource AccentGoldBrush}" BorderThickness="1.1" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Ngang" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ShapeCircleBtn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4" FontSize="9.6" ToolTip="Đồng hồ Tròn số La Mã kèm lịch Âm Dương &amp; nhắc việc trong vòng tròn" Click="ShapeCircle_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse Width="9" Height="9" Stroke="{DynamicResource AccentGoldBrush}" StrokeThickness="1.1" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Tròn" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                    </UniformGrid>
-
-                                    <TextBlock Text="KIỂU HIỂN THỊ LỊCH"
-                                               FontSize="9.5"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentGoldBrush}"
-                                               Margin="0,0,0,4"/>
-                                    <UniformGrid x:Name="DisplayModeGrid" Columns="4">
-                                        <Button x:Name="ModeClockBtn" Content="Gọn" Margin="0,0,2,0" Padding="2,4.5" FontSize="9.8" Style="{StaticResource SettingsChoiceBtnStyle}" Click="ModeClock_Click"/>
-                                        <Button x:Name="ModeHoangDaoBtn" Content="Hoàng đạo" Margin="1,0,1,0" Padding="2,4.5" FontSize="9.6" Style="{StaticResource SettingsChoiceBtnStyle}" Click="ModeHoangDao_Click"/>
-                                        <Button x:Name="ModeWeatherBtn" Content="Thời tiết" Margin="1,0,1,0" Padding="2,4.5" FontSize="9.8" Style="{StaticResource SettingsChoiceBtnStyle}" Click="ModeWeather_Click"/>
-                                        <Button x:Name="ModeFullBtn" Content="Đầy đủ" Margin="2,0,0,0" Padding="2,4.5" FontSize="9.8" Style="{StaticResource SettingsChoiceBtnStyle}" Click="ModeFull_Click"/>
-                                    </UniformGrid>
-                                    <TextBlock x:Name="ModeDescText"
-                                               Text="Đầy đủ: Dương/Âm lịch, Đồng hồ, Thời tiết, Hoàng đạo, Lịch tháng &amp; Nhắc việc."
+                                    <TextBlock Text="KIỂU CHỮ &amp; KÍCH THƯỚC LỊCH"
                                                FontSize="9.6"
-                                               Foreground="{DynamicResource TextMutedBrush}"
-                                               TextWrapping="Wrap"
-                                               Margin="0,5,0,0"/>
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGoldBrush}"
+                                               Margin="0,0,0,6"/>
+                                    <UniformGrid Columns="3" Margin="0,0,0,5">
+                                        <Button x:Name="FontModernBtn" Content="Hiện đại" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10.2" Click="FontModern_Click"/>
+                                        <Button x:Name="FontSerifBtn" Content="Cổ điển" Margin="2,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10.2" FontFamily="Cambria, Georgia" Click="FontSerif_Click"/>
+                                        <Button x:Name="FontSleekBtn" Content="Thanh mảnh" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10.2" Click="FontSleek_Click"/>
+                                    </UniformGrid>
+                                    <UniformGrid Columns="3">
+                                        <Button x:Name="SizeSmallBtn" Content="Nhỏ (88%)" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10" Click="SizeSmall_Click"/>
+                                        <Button x:Name="SizeMediumBtn" Content="Vừa (100%)" Margin="2,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10" Click="SizeMedium_Click"/>
+                                        <Button x:Name="SizeLargeBtn" Content="Lớn (112%)" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10" Click="SizeLarge_Click"/>
+                                    </UniformGrid>
                                 </StackPanel>
                             </Border>
 
-                            <!-- Card 2: 30 Vietnamese Heritage Backgrounds -->
+                            <!-- Weather Location (auto-hides when display mode doesn't show Weather!) -->
+                            <Border x:Name="WeatherLocationCard"
+                                    Background="{DynamicResource WidgetCardBrush}"
+                                    BorderBrush="{DynamicResource GridLineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="10,9">
+                                <StackPanel>
+                                    <TextBlock Text="ĐỊA ĐIỂM THỜI TIẾT (OPEN-METEO)"
+                                               FontSize="9.6"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGoldBrush}"
+                                               Margin="0,0,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="5"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid>
+                                            <TextBox x:Name="WeatherCityBox"
+                                                     Style="{StaticResource FluentTextBoxStyle}"
+                                                     Padding="7,4.5"
+                                                     FontSize="11"
+                                                     KeyDown="WeatherCityBox_KeyDown"
+                                                     TextChanged="WeatherCityBox_TextChanged"/>
+                                            <TextBlock x:Name="WeatherCityPlaceholder"
+                                                       Text="Nhập phường/xã/tỉnh rồi nhấn Enter..."
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       FontSize="10"
+                                                       Margin="9,5.5,4,0"
+                                                       IsHitTestVisible="False"/>
+                                        </Grid>
+                                        <Button Grid.Column="2" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="8,4.5" FontSize="10.4" ToolTip="Tự động định vị vị trí hiện tại" Click="DetectCurrentLocation_Click">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE81D;" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <TextBlock Text="Định vị" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <TextBlock x:Name="WeatherCurrentStatusText"
+                                               Text="Vị trí đang dùng: Tự động định vị"
+                                               FontSize="9.8"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ==================================================== -->
+                    <!-- TAB 2: GIAO DIỆN & MỸ THUẬT                          -->
+                    <!-- ==================================================== -->
+                    <Grid x:Name="TabThemePanel" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: 7 Themes & 15 Frames -->
+                        <Border Grid.Column="0"
+                                Background="{DynamicResource WidgetCardBrush}"
+                                BorderBrush="{DynamicResource GridLineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,9">
+                            <StackPanel>
+                                <TextBlock Text="7 MÀU CHỦ ĐỀ &amp; 15 KHUNG VIỀN VIỆT NAM"
+                                           FontSize="9.6"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentGoldBrush}"
+                                           Margin="0,0,0,6"/>
+                                <UniformGrid Columns="4" Margin="0,0,0,3.5">
+                                    <Button x:Name="ThemeGreenBtn" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="9.8" Click="ThemeGreen_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7.5" Height="7.5" Fill="#FF2E7D32" Stroke="#66FFFFFF" StrokeThickness="0.6" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Xanh" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ThemeLightBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="9.8" Click="ThemeLight_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7.5" Height="7.5" Fill="#FFF1F5F9" Stroke="#FFC81E1E" StrokeThickness="1.1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Sáng" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ThemeMistyBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="9.5" Click="ThemeMisty_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7.5" Height="7.5" Fill="#FF35718B" Stroke="#99B8D8E6" StrokeThickness="0.8" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Sương Mai" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ThemeDarkBtn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="9.8" Click="ThemeDark_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7.5" Height="7.5" Fill="#FF1E293B" Stroke="#FFFBBF24" StrokeThickness="0.9" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Tối" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                                <UniformGrid Columns="3" Margin="0,0,0,8">
+                                    <Button x:Name="ThemeRedBtn" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="9.8" Click="ThemeRed_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7.5" Height="7.5" Fill="#FFB91C1C" Stroke="#FFFBBF24" StrokeThickness="0.9" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Đỏ Cung Đình" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ThemeJadeBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="9.8" Click="ThemeJade_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7.5" Height="7.5" Fill="#FF0F766E" Stroke="#FF6EE7B7" StrokeThickness="0.9" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Ngọc Bích" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ThemeLacquerBtn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="9.8" Click="ThemeLacquer_Click">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="7.5" Height="7.5" Fill="#FF1A120E" Stroke="#FFF5C451" StrokeThickness="1.1" Margin="0,0,4,0"/>
+                                            <TextBlock Text="Sơn Mài Vàng" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+
+                                <TextBlock Text="Kiểu khung viền (tự đồng bộ màu theo chủ đề)"
+                                           FontSize="9.8"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Margin="0,0,0,4"/>
+                                <UniformGrid Columns="5" Margin="0,0,0,3.5">
+                                    <Button x:Name="FrameModernBtn" Content="Hiện đại" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Bo tròn mềm, viền mảnh ánh kính" Click="FrameModern_Click"/>
+                                    <Button x:Name="FrameBorderlessBtn" Content="Ko viền" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Tối giản, ẩn khung viền ngoài &amp; khung thẻ con" Click="FrameBorderless_Click"/>
+                                    <Button x:Name="FrameGoldBtn" Content="Ánh kim" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Viền chuyển sắc kim loại có ánh sáng dịu" Click="FrameGold_Click"/>
+                                    <Button x:Name="FrameSharpBtn" Content="Vuông" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Góc bo sắc gọn phong cách lịch để bàn tối giản" Click="FrameSharp_Click"/>
+                                    <Button x:Name="FrameClassicBtn" Content="Hồi văn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Cổ điển: Viền kép cùng 4 góc hồi văn truyền thống Việt Nam" Click="FrameClassic_Click"/>
+                                </UniformGrid>
+                                <UniformGrid Columns="5" Margin="0,0,0,3.5">
+                                    <Button x:Name="FrameLongevityBtn" Content="Chữ Thọ" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Cổ điển Hoành phi: Viền kép ánh kim + hồi văn bậc thang + huy hiệu Chữ Thọ" Click="FrameLongevity_Click"/>
+                                    <Button x:Name="FrameLotusBtn" Content="Hoa Sen" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Cổ điển Liên hoa: Viền kép bo mềm + cánh hoa sen nở 4 góc" Click="FrameLotus_Click"/>
+                                    <Button x:Name="FrameDongSonBtn" Content="Trống Đồng" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="8.5" ToolTip="Cổ điển Đông Sơn: Vòng tròn đồng tâm 4 góc + họa tiết mặt trời Lạc Việt" Click="FrameDongSon_Click"/>
+                                    <Button x:Name="FrameBambooBtn" Content="Trúc Lâm" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Cổ điển Thủy mặc: Khung đốt trúc + nhánh lá trúc mềm mại 4 góc" Click="FrameBamboo_Click"/>
+                                    <Button x:Name="FrameImperialBtn" Content="Cung Đình" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="8.8" ToolTip="Cổ điển Kinh thành Huế: Khung góc vát + hoa văn vân khánh cung đình" Click="FrameImperial_Click"/>
+                                </UniformGrid>
+                                <UniformGrid Columns="5">
+                                    <Button x:Name="FrameCloudBtn" Content="Mây Trời" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Cổ điển Tường vân: Viền kép mềm cùng dải mây lành uốn lượn 4 góc" Click="FrameCloud_Click"/>
+                                    <Button x:Name="FrameCoinBtn" Content="Kim Tiền" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Cổ điển Tài lộc: Đồng tiền cổ ánh kim 4 góc &amp; bộ ba Kim Tiền" Click="FrameCoin_Click"/>
+                                    <Button x:Name="FrameApricotBtn" Content="Hoa Mai" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Cổ điển Ngày Tết: Nhành hoa mai vàng 5 cánh và nụ xuân nở ở 4 góc" Click="FrameApricot_Click"/>
+                                    <Button x:Name="FrameScrollBtn" Content="Cuốn Thư" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="8.9" ToolTip="Cổ điển Thư pháp: Khung cuốn thư cuộn tròn cổ điển ở 4 góc" Click="FrameScroll_Click"/>
+                                    <Button x:Name="FrameLacqueredBtn" Content="Sơn Mài" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.1" ToolTip="Cổ điển Khảm trai: Khung ánh kim kết hợp hoa văn hình thoi sơn mài" Click="FrameLacquered_Click"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right: 30 Heritage Wallpapers + Opacity & Frosted Glass -->
+                        <StackPanel Grid.Column="2">
                             <Border Background="{DynamicResource WidgetCardBrush}"
                                     BorderBrush="{DynamicResource GridLineBrush}"
                                     BorderThickness="1"
                                     CornerRadius="10"
-                                    Padding="10,8"
+                                    Padding="10,9"
                                     Margin="0,0,0,8">
                                 <StackPanel>
-                                    <TextBlock Text="NỀN ĐẬM CHẤT VIỆT NAM (30 TẤM)"
-                                               FontSize="9.5"
+                                    <TextBlock Text="ẢNH NỀN DI SẢN VIỆT NAM (30 TẤM)"
+                                               FontSize="9.6"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource AccentGoldBrush}"
-                                               Margin="0,0,0,5"/>
-                                    <UniformGrid Columns="3" Margin="0,0,0,6">
+                                               Margin="0,0,0,6"/>
+                                    <UniformGrid Columns="3" Margin="0,0,0,7">
                                         <Button x:Name="BgNoneBtn" Content="Không dùng" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="BgNone_Click"/>
                                         <Button x:Name="BgRandomBtn" Content="Ngẫu nhiên" Margin="2,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="BgRandom_Click"/>
                                         <Button x:Name="BgFixedBtn" Content="Cố định" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="BgFixed_Click"/>
@@ -222,11 +475,10 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <!-- Live Rounded Thumbnail Preview -->
                                         <Border x:Name="BgThumbnailCard"
                                                 Grid.Column="0"
-                                                Width="58"
-                                                Height="42"
+                                                Width="64"
+                                                Height="46"
                                                 CornerRadius="7"
                                                 BorderBrush="{DynamicResource AccentGoldBrush}"
                                                 BorderThickness="1"
@@ -273,8 +525,8 @@
 
                                             <StackPanel x:Name="BgStrengthPanel">
                                                 <Grid Margin="0,0,0,1">
-                                                    <TextBlock Text="Độ rõ ảnh nền" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                    <TextBlock x:Name="BgOpacityValueText" HorizontalAlignment="Right" Text="45%" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                    <TextBlock Text="Độ rõ ảnh nền" FontSize="9.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                    <TextBlock x:Name="BgOpacityValueText" HorizontalAlignment="Right" Text="45%" FontSize="9.8" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                 </Grid>
                                                 <Slider x:Name="BgOpacitySlider" Minimum="0.15" Maximum="0.80" Style="{StaticResource FluentSliderStyle}" ValueChanged="BgOpacitySlider_ValueChanged"/>
                                             </StackPanel>
@@ -283,216 +535,77 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Card 3: Theme, Frame Style, Opacity & Windows 11 Acrylic -->
+                            <!-- Opacity & Frosted Glass -->
                             <Border Background="{DynamicResource WidgetCardBrush}"
                                     BorderBrush="{DynamicResource GridLineBrush}"
                                     BorderThickness="1"
                                     CornerRadius="10"
-                                    Padding="10,8">
+                                    Padding="10,9">
                                 <StackPanel>
-                                    <TextBlock Text="MÀU SẮC, KHUNG VIỀN &amp; ĐỘ MỜ"
-                                               FontSize="9.5"
+                                    <TextBlock Text="ĐỘ MỜ &amp; HIỆU ỨNG KÍNH"
+                                               FontSize="9.6"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource AccentGoldBrush}"
                                                Margin="0,0,0,5"/>
-                                    <UniformGrid Columns="4" Margin="0,0,0,3">
-                                        <Button x:Name="ThemeGreenBtn" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="9.8" Click="ThemeGreen_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse Width="7.5" Height="7.5" Fill="#FF2E7D32" Stroke="#66FFFFFF" StrokeThickness="0.6" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Xanh" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ThemeLightBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="9.8" Click="ThemeLight_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse Width="7.5" Height="7.5" Fill="#FFF1F5F9" Stroke="#FFC81E1E" StrokeThickness="1.1" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Sáng" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ThemeMistyBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="9.6" Click="ThemeMisty_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse Width="7.5" Height="7.5" Fill="#FF3B82F6" Stroke="#66FFFFFF" StrokeThickness="0.6" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Sương Mai" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ThemeDarkBtn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="9.8" Click="ThemeDark_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse Width="7.5" Height="7.5" Fill="#FF1E293B" Stroke="#FFFBBF24" StrokeThickness="0.9" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Tối" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                    </UniformGrid>
-                                    <UniformGrid Columns="3" Margin="0,0,0,6">
-                                        <Button x:Name="ThemeRedBtn" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="9.8" Click="ThemeRed_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse Width="7.5" Height="7.5" Fill="#FFB91C1C" Stroke="#FFFBBF24" StrokeThickness="0.9" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Đỏ Cung Đình" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ThemeJadeBtn" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="9.8" Click="ThemeJade_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse Width="7.5" Height="7.5" Fill="#FF0F766E" Stroke="#FF6EE7B7" StrokeThickness="0.9" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Ngọc Bích" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ThemeLacquerBtn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="9.8" Click="ThemeLacquer_Click">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Ellipse Width="7.5" Height="7.5" Fill="#FF1A120E" Stroke="#FFF5C451" StrokeThickness="1.1" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Sơn Mài Vàng" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                    </UniformGrid>
-
-                                    <TextBlock Text="Kiểu khung viền (15 kiểu · Hiện đại &amp; Cổ điển Việt Nam)"
-                                               FontSize="10"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               Margin="0,0,0,3"/>
-                                    <UniformGrid Columns="5" Margin="0,0,0,3">
-                                        <Button x:Name="FrameModernBtn" Content="Hiện đại" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Bo tròn mềm, viền mảnh ánh kính" Click="FrameModern_Click"/>
-                                        <Button x:Name="FrameBorderlessBtn" Content="Ko viền" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Tối giản, ẩn khung viền ngoài &amp; khung thẻ con" Click="FrameBorderless_Click"/>
-                                        <Button x:Name="FrameGoldBtn" Content="Ánh kim" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Viền chuyển sắc vàng kim loại có ánh sáng dịu" Click="FrameGold_Click"/>
-                                        <Button x:Name="FrameSharpBtn" Content="Vuông" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Góc bo sắc gọn phong cách lịch để bàn tối giản" Click="FrameSharp_Click"/>
-                                        <Button x:Name="FrameClassicBtn" Content="Hồi văn" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Cổ điển: Viền kép cùng 4 góc hồi văn truyền thống Việt Nam" Click="FrameClassic_Click"/>
-                                    </UniformGrid>
-                                    <UniformGrid Columns="5" Margin="0,0,0,3">
-                                        <Button x:Name="FrameLongevityBtn" Content="Chữ Thọ" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Cổ điển Hoành phi: Viền kép ánh kim + hồi văn bậc thang + huy hiệu Chữ Thọ" Click="FrameLongevity_Click"/>
-                                        <Button x:Name="FrameLotusBtn" Content="Hoa Sen" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Cổ điển Liên hoa: Viền kép bo mềm + cánh hoa sen nở 4 góc" Click="FrameLotus_Click"/>
-                                        <Button x:Name="FrameDongSonBtn" Content="Trống Đồng" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="8.6" ToolTip="Cổ điển Đông Sơn: Vòng tròn đồng tâm 4 góc + họa tiết mặt trời Lạc Việt" Click="FrameDongSon_Click"/>
-                                        <Button x:Name="FrameBambooBtn" Content="Trúc Lâm" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Cổ điển Thủy mặc: Khung đốt trúc + nhánh lá trúc mềm mại 4 góc" Click="FrameBamboo_Click"/>
-                                        <Button x:Name="FrameImperialBtn" Content="Cung Đình" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="8.9" ToolTip="Cổ điển Kinh thành Huế: Khung góc vát + hoa văn vân khánh cung đình" Click="FrameImperial_Click"/>
-                                    </UniformGrid>
-                                    <UniformGrid Columns="5" Margin="0,0,0,6">
-                                        <Button x:Name="FrameCloudBtn" Content="Mây Trời" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Cổ điển Tường vân: Viền kép mềm cùng dải mây lành uốn lượn 4 góc" Click="FrameCloud_Click"/>
-                                        <Button x:Name="FrameCoinBtn" Content="Kim Tiền" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Cổ điển Tài lộc: Đồng tiền cổ ánh kim 4 góc &amp; bộ ba Kim Tiền" Click="FrameCoin_Click"/>
-                                        <Button x:Name="FrameApricotBtn" Content="Hoa Mai" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Cổ điển Ngày Tết: Nhành hoa mai vàng 5 cánh và nụ xuân nở ở 4 góc" Click="FrameApricot_Click"/>
-                                        <Button x:Name="FrameScrollBtn" Content="Cuốn Thư" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.0" ToolTip="Cổ điển Thư pháp: Khung cuốn thư cuộn tròn cổ điển ở 4 góc" Click="FrameScroll_Click"/>
-                                        <Button x:Name="FrameLacqueredBtn" Content="Sơn Mài" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3.5" FontSize="9.2" ToolTip="Cổ điển Khảm trai: Khung ánh kim kết hợp hoa văn hình thoi sơn mài" Click="FrameLacquered_Click"/>
-                                    </UniformGrid>
+                                    <Grid Margin="0,0,0,1">
+                                        <TextBlock Text="Độ rõ nền lịch" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="OpacityValueText" HorizontalAlignment="Right" Text="94%" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </Grid>
+                                    <Slider x:Name="OpacitySlider" Minimum="0.0" Maximum="1.0" Style="{StaticResource FluentSliderStyle}" Margin="0,0,0,4" ValueChanged="OpacitySlider_ValueChanged"/>
 
                                     <Grid Margin="0,0,0,1">
-                                        <TextBlock Text="Độ rõ nền lịch" FontSize="10.2" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="OpacityValueText" HorizontalAlignment="Right" Text="94%" FontSize="10.2" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="Độ rõ chữ" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="TextOpacityValueText" HorizontalAlignment="Right" Text="100%" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                     </Grid>
-                                    <Slider x:Name="OpacitySlider" Minimum="0.0" Maximum="1.0" Style="{StaticResource FluentSliderStyle}" Margin="0,0,0,3" ValueChanged="OpacitySlider_ValueChanged"/>
-
-                                    <Grid Margin="0,0,0,1">
-                                        <TextBlock Text="Độ rõ chữ" FontSize="10.2" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock x:Name="TextOpacityValueText" HorizontalAlignment="Right" Text="100%" FontSize="10.2" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                    </Grid>
-                                    <Slider x:Name="TextOpacitySlider" Minimum="0.25" Maximum="1.0" Style="{StaticResource FluentSliderStyle}" Margin="0,0,0,5" ValueChanged="TextOpacitySlider_ValueChanged"/>
+                                    <Slider x:Name="TextOpacitySlider" Minimum="0.25" Maximum="1.0" Style="{StaticResource FluentSliderStyle}" Margin="0,0,0,6" ValueChanged="TextOpacitySlider_ValueChanged"/>
 
                                     <CheckBox x:Name="AcrylicBlurCheck"
-                                              Content="Kính nhám mờ hình nền"
+                                              Content="Kính nhám mờ hình nền (Frosted Glass)"
                                               Style="{StaticResource FluentToggleSwitchStyle}"
-                                              FontSize="10.2"
-                                              ToolTip="Làm mờ mịn hình nền desktop phía sau lịch (hỗ trợ cả Windows 10 &amp; Windows 11; đẹp nhất khi Độ rõ nền lịch ở 25%–75%)"
+                                              FontSize="10"
+                                              ToolTip="Làm mờ mịn hình nền desktop phía sau lịch (đẹp nhất khi Độ rõ nền lịch ở 25%–75%)"
                                               Checked="AcrylicBlurCheck_Changed"
                                               Unchecked="AcrylicBlurCheck_Changed"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
+                    </Grid>
 
-                        <!-- ================= RIGHT COLUMN ================= -->
-                        <StackPanel Grid.Column="2">
-                            <!-- Card 4: Weather Location (auto-hides when display mode doesn't show Weather!) -->
-                            <Border x:Name="WeatherLocationCard"
-                                    Background="{DynamicResource WidgetCardBrush}"
-                                    BorderBrush="{DynamicResource GridLineBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="10"
-                                    Padding="10,8"
-                                    Margin="0,0,0,8">
-                                <StackPanel>
-                                    <TextBlock Text="ĐỊA ĐIỂM THỜI TIẾT"
-                                               FontSize="9.5"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentGoldBrush}"
-                                               Margin="0,0,0,5"/>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="5"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid>
-                                            <TextBox x:Name="WeatherCityBox"
-                                                     Style="{StaticResource FluentTextBoxStyle}"
-                                                     Padding="7,4"
-                                                     FontSize="11"
-                                                     KeyDown="WeatherCityBox_KeyDown"
-                                                     TextChanged="WeatherCityBox_TextChanged"/>
-                                            <TextBlock x:Name="WeatherCityPlaceholder"
-                                                       Text="Nhập phường/xã/tỉnh..."
-                                                       Foreground="{DynamicResource TextMutedBrush}"
-                                                       FontSize="10.2"
-                                                       Margin="9,5,4,0"
-                                                       IsHitTestVisible="False"/>
-                                        </Grid>
-                                        <Button Grid.Column="2" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="7,4" FontSize="10.5" ToolTip="Tự động định vị vị trí hiện tại" Click="DetectCurrentLocation_Click">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE81D;" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Định vị" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                    </Grid>
-                                    <TextBlock x:Name="WeatherCurrentStatusText"
-                                               Text="Vị trí đang dùng: Tự động định vị"
-                                               FontSize="9.8"
-                                               Foreground="{DynamicResource TextSecondaryBrush}"
-                                               TextTrimming="CharacterEllipsis"
-                                               Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Border>
+                    <!-- ==================================================== -->
+                    <!-- TAB 3: NHẮC VIỆC, ĐỒNG BỘ & HIỆU ỨNG LỄ HỘI          -->
+                    <!-- ==================================================== -->
+                    <Grid x:Name="TabReminderPanel" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                            <!-- Card 4B: Font Style & Widget Size Scale -->
+                        <!-- Left: Reminders + Cloud Folder Sync -->
+                        <StackPanel Grid.Column="0">
                             <Border Background="{DynamicResource WidgetCardBrush}"
                                     BorderBrush="{DynamicResource GridLineBrush}"
                                     BorderThickness="1"
                                     CornerRadius="10"
-                                    Padding="10,8"
+                                    Padding="10,9"
                                     Margin="0,0,0,8">
                                 <StackPanel>
-                                    <TextBlock Text="KIỂU CHỮ &amp; KÍCH THƯỚC LỊCH"
-                                               FontSize="9.5"
+                                    <TextBlock Text="HIỂN THỊ &amp; THÔNG BÁO NHẮC VIỆC"
+                                               FontSize="9.6"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource AccentGoldBrush}"
-                                               Margin="0,0,0,5"/>
-                                    <UniformGrid Columns="3" Margin="0,0,0,5">
-                                        <Button x:Name="FontModernBtn" Content="Hiện đại" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="FontModern_Click"/>
-                                        <Button x:Name="FontSerifBtn" Content="Cổ điển" Margin="2,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" FontFamily="Cambria, Georgia" Click="FontSerif_Click"/>
-                                        <Button x:Name="FontSleekBtn" Content="Thanh mảnh" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="FontSleek_Click"/>
-                                    </UniformGrid>
-                                    <UniformGrid Columns="3">
-                                        <Button x:Name="SizeSmallBtn" Content="Nhỏ (88%)" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10" Click="SizeSmall_Click"/>
-                                        <Button x:Name="SizeMediumBtn" Content="Vừa (100%)" Margin="2,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10" Click="SizeMedium_Click"/>
-                                        <Button x:Name="SizeLargeBtn" Content="Lớn (112%)" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10" Click="SizeLarge_Click"/>
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Card 5: Reminders Display & Alert Position -->
-                            <Border Background="{DynamicResource WidgetCardBrush}"
-                                    BorderBrush="{DynamicResource GridLineBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="10"
-                                    Padding="10,8"
-                                    Margin="0,0,0,8">
-                                <StackPanel>
-                                    <TextBlock Text="NHẮC VIỆC (LƯU TẠI reminders.json)"
-                                               FontSize="9.5"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentGoldBrush}"
-                                               Margin="0,0,0,5"/>
-                                    <UniformGrid Columns="3" Margin="0,0,0,6">
+                                               Margin="0,0,0,6"/>
+                                    <UniformGrid Columns="3" Margin="0,0,0,7">
                                         <Button x:Name="RemViewDayBtn" Content="Theo ngày" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="RemViewDay_Click"/>
                                         <Button x:Name="RemViewWeekBtn" Content="Theo tuần" Margin="2,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="RemViewWeek_Click"/>
                                         <Button x:Name="RemViewAllBtn" Content="Tất cả" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="RemViewAll_Click"/>
                                     </UniformGrid>
 
                                     <TextBlock Text="Vị trí hiện bảng nhắc khi đến giờ"
-                                               FontSize="10"
+                                               FontSize="9.8"
                                                Foreground="{DynamicResource TextSecondaryBrush}"
                                                Margin="0,0,0,4"/>
-                                    <Grid>
+                                    <Grid Margin="0,0,0,7">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="4"/>
@@ -509,176 +622,256 @@
                                             </StackPanel>
                                         </Button>
                                     </Grid>
+
+                                    <CheckBox x:Name="DndModeCheck"
+                                              Content="Không làm phiền (tắt hiệu ứng &amp; âm thanh)"
+                                              Style="{StaticResource FluentToggleSwitchStyle}"
+                                              FontSize="10"
+                                              ToolTip="Tạm tắt hiệu ứng lễ hội và âm thanh khi bạn đang họp hoặc trình chiếu"
+                                              Checked="DndModeCheck_Changed"
+                                              Unchecked="DndModeCheck_Changed"/>
                                 </StackPanel>
                             </Border>
 
-                            <!-- Card 6: Desktop Layer & Windows 11 Behavior -->
+                            <!-- Storage & Cloud Sync -->
                             <Border Background="{DynamicResource WidgetCardBrush}"
                                     BorderBrush="{DynamicResource GridLineBrush}"
                                     BorderThickness="1"
                                     CornerRadius="10"
-                                    Padding="10,8">
+                                    Padding="10,9">
                                 <StackPanel>
-                                    <TextBlock Text="DESKTOP &amp; HỆ THỐNG"
-                                               FontSize="9.5"
+                                    <TextBlock Text="LƯU TRỮ &amp; ĐỒNG BỘ (reminders.json)"
+                                               FontSize="9.6"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource AccentGoldBrush}"
                                                Margin="0,0,0,5"/>
-
-                                    <UniformGrid Columns="3" Margin="0,0,0,6">
-                                        <Button x:Name="LayerDesktopBtn" Content="Desktop" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="LayerDesktop_Click"/>
-                                        <Button x:Name="LayerNormalBtn" Content="Thường" Margin="2,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="LayerNormal_Click"/>
-                                        <Button x:Name="LayerTopBtn" Content="Trên cùng" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4" FontSize="10.2" Click="LayerTop_Click"/>
+                                    <UniformGrid Columns="4" Margin="0,0,0,5">
+                                        <Button x:Name="FolderAppBtn" Content="Tại máy" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4" FontSize="9.5" ToolTip="Lưu reminders.json cùng thư mục ứng dụng" Click="UseAppFolder_Click"/>
+                                        <Button x:Name="FolderGDriveBtn" Content="G.Drive" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4" FontSize="9.5" ToolTip="Lưu vào thư mục Google Drive trên máy để tự đồng bộ" Click="UseGoogleDriveFolder_Click"/>
+                                        <Button x:Name="FolderOneDriveBtn" Content="OneDrive" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4" FontSize="9.5" ToolTip="Lưu vào thư mục OneDrive để tự đồng bộ" Click="UseOneDriveFolder_Click"/>
+                                        <Button Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="2,4" FontSize="9.5" ToolTip="Chọn thư mục lưu nhắc việc bất kỳ" Click="BrowseCloudFolder_Click">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE8B7;" FontSize="9.8" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                                <TextBlock Text="Chọn" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
                                     </UniformGrid>
+                                    <TextBlock x:Name="CloudFolderStatusText"
+                                               Text="Đang lưu tại: Thư mục ứng dụng"
+                                               FontSize="9.5"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,0,6"/>
+                                    <CheckBox x:Name="AutoGoogleCalCheck"
+                                              Content="Tự mở Google Calendar khi thêm nhắc mới"
+                                              Style="{StaticResource FluentToggleSwitchStyle}"
+                                              FontSize="10"
+                                              ToolTip="Tự mở Google Calendar điền sẵn thông tin mỗi khi thêm nhắc việc mới"
+                                              Checked="AutoGoogleCalCheck_Changed"
+                                              Unchecked="AutoGoogleCalCheck_Changed"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
 
-                                    <CheckBox x:Name="Win11WidgetOnlyCheck"
-                                              Content="Ghim Desktop (giữ khi Win+D)"
-                                              Style="{StaticResource FluentToggleSwitchStyle}"
-                                              FontSize="10.2"
-                                              Margin="0,0,0,4.5"
-                                              ToolTip="Giữ lịch luôn hiển thị trên màn hình nền khi nhấn Win+D (Show Desktop), hoạt động trên cả Windows 10 và Windows 11"
-                                              Checked="Win11WidgetOnlyCheck_Changed"
-                                              Unchecked="Win11WidgetOnlyCheck_Changed"/>
-                                    <CheckBox x:Name="SnapEdgesCheck"
-                                              Content="Tự hít mép màn hình khi kéo"
-                                              Style="{StaticResource FluentToggleSwitchStyle}"
-                                              FontSize="10.2"
-                                              Margin="0,0,0,4.5"
-                                              Checked="SnapEdgesCheck_Changed"
-                                              Unchecked="SnapEdgesCheck_Changed"/>
-                                    <CheckBox x:Name="StartupCheck"
-                                              Content="Khởi động cùng Windows"
-                                              Style="{StaticResource FluentToggleSwitchStyle}"
-                                              FontSize="10.2"
-                                              Margin="0,0,0,4.5"
-                                              Checked="StartupCheck_Changed"
-                                              Unchecked="StartupCheck_Changed"/>
-                                    <CheckBox x:Name="AutoUpdateCheck"
-                                              Content="Tự động kiểm tra bản cập nhật mới"
-                                              Style="{StaticResource FluentToggleSwitchStyle}"
-                                              FontSize="10.2"
-                                              Margin="0,0,0,4.5"
-                                              Checked="AutoUpdateCheck_Changed"
-                                              Unchecked="AutoUpdateCheck_Changed"/>
-                                    <CheckBox x:Name="DesktopEffectsCheck"
-                                              Content="Hiệu ứng lễ (Tết, 30/4, Trung Thu, Noel)"
-                                              Style="{StaticResource FluentToggleSwitchStyle}"
-                                              FontSize="10.2"
-                                              Margin="0,0,0,4.5"
-                                              ToolTip="Khung giờ tự phát:&#x0a;• Tết: Giao thừa 23h–23h59; Mùng 1 (0h–0h45, 7h–10h, 19h–23h); Mùng 2–5 (8h–10h, 19h30–21h30)&#x0a;• 30/4 &amp; 2/9: 8h–9h30 và 20h–22h30&#x0a;• Trung Thu (14–15/8 ÂL): 18h30–22h30&#x0a;• Noel: 24/12 (18h30–23h59); 25/12 (7h30–10h, 18h30–22h30)"
-                                              Checked="DesktopEffectsCheck_Changed"
-                                              Unchecked="DesktopEffectsCheck_Changed"/>
+                        <!-- Right: Desktop Holiday Celebration Effects -->
+                        <Border Grid.Column="2"
+                                Background="{DynamicResource WidgetCardBrush}"
+                                BorderBrush="{DynamicResource GridLineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,9"
+                                VerticalAlignment="Stretch">
+                            <StackPanel>
+                                <TextBlock Text="HIỆU ỨNG LỄ HỘI TOÀN MÀN HÌNH"
+                                           FontSize="9.6"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentGoldBrush}"
+                                           Margin="0,0,0,6"/>
+
+                                <CheckBox x:Name="DesktopEffectsCheck"
+                                          Content="Tự phát dịp Tết, 30/4, Trung Thu &amp; Noel"
+                                          Style="{StaticResource FluentToggleSwitchStyle}"
+                                          FontSize="10.2"
+                                          Margin="0,0,0,7"
+                                          Checked="DesktopEffectsCheck_Changed"
+                                          Unchecked="DesktopEffectsCheck_Changed"/>
+
+                                <StackPanel x:Name="CelebrationAudioSection" Margin="0,0,0,7">
                                     <CheckBox x:Name="CelebrationSoundCheck"
-                                              Content="Âm thanh hiệu ứng lễ hội"
+                                              Content="Bật âm thanh kèm hiệu ứng lễ hội"
                                               Style="{StaticResource FluentToggleSwitchStyle}"
                                               FontSize="10.2"
-                                              Margin="0,0,0,3"
-                                              ToolTip="Phát âm thanh thực tế: pháo hoa Tết &amp; 30/4, nhạc cổ truyền Trung Thu và nhạc Giáng Sinh (tự tạm hoãn khi có ứng dụng toàn màn hình)"
+                                              Margin="0,0,0,5"
                                               Checked="CelebrationSoundCheck_Changed"
                                               Unchecked="CelebrationSoundCheck_Changed"/>
-                                    <StackPanel x:Name="CelebrationVolumePanel" Margin="0,0,0,5">
+                                    <StackPanel x:Name="CelebrationVolumePanel">
                                         <Grid Margin="0,0,0,1">
-                                            <TextBlock Text="Âm lượng hiệu ứng" FontSize="9.6" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBlock x:Name="CelebrationVolumeValueText" HorizontalAlignment="Right" Text="65%" FontSize="9.6" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="Âm lượng hiệu ứng" FontSize="9.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            <TextBlock x:Name="CelebrationVolumeValueText" HorizontalAlignment="Right" Text="65%" FontSize="9.8" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                         </Grid>
                                         <Slider x:Name="CelebrationVolumeSlider" Minimum="0.10" Maximum="1.0" Style="{StaticResource FluentSliderStyle}" ValueChanged="CelebrationVolumeSlider_ValueChanged"/>
                                     </StackPanel>
-                                    <UniformGrid Columns="5" Margin="0,0,0,7">
-                                        <Button Content="Tết" Margin="0,0,1.5,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3" FontSize="9.2" ToolTip="Xem thử pháo hoa &amp; hoa mai rơi toàn màn hình dịp Tết Nguyên Đán" Click="PreviewTetEffect_Click"/>
-                                        <Button Content="30/4" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3" FontSize="9.2" ToolTip="Xem thử pháo hoa Đỏ – Vàng toàn màn hình mừng 30/4" Click="Preview30AprilEffect_Click"/>
-                                        <Button Content="Trung Thu" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3" FontSize="8.8" ToolTip="Xem thử trăng rằm &amp; đèn lồng bay toàn màn hình dịp Rằm Trung Thu" Click="PreviewMidAutumnEffect_Click"/>
-                                        <Button Content="Noel" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3" FontSize="9.2" ToolTip="Xem thử tuyết rơi &amp; dây đèn Giáng Sinh toàn màn hình" Click="PreviewChristmasEffect_Click"/>
-                                        <Button Content="Dừng" Margin="1.5,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,3" FontSize="9.2" ToolTip="Tắt ngay hiệu ứng đang chạy" Click="StopDesktopEffect_Click"/>
-                                    </UniformGrid>
+                                </StackPanel>
 
+                                <TextBlock Text="Xem thử hiệu ứng ngay"
+                                           FontSize="9.8"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Margin="0,0,0,4"/>
+                                <UniformGrid Columns="5" Margin="0,0,0,8">
+                                    <Button Content="Tết" Margin="0,0,1.5,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.2" ToolTip="Xem thử pháo hoa &amp; hoa mai rơi toàn màn hình dịp Tết Nguyên Đán" Click="PreviewTetEffect_Click"/>
+                                    <Button Content="30/4" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.2" ToolTip="Xem thử pháo hoa Đỏ – Vàng toàn màn hình mừng 30/4" Click="Preview30AprilEffect_Click"/>
+                                    <Button Content="Trung Thu" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="8.8" ToolTip="Xem thử trăng rằm &amp; đèn lồng bay toàn màn hình dịp Rằm Trung Thu" Click="PreviewMidAutumnEffect_Click"/>
+                                    <Button Content="Noel" Margin="1,0,1,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.2" ToolTip="Xem thử tuyết rơi &amp; dây đèn Giáng Sinh toàn màn hình" Click="PreviewChristmasEffect_Click"/>
+                                    <Button Content="Dừng" Margin="1.5,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="1,4" FontSize="9.2" ToolTip="Tắt ngay hiệu ứng đang chạy" Click="StopDesktopEffect_Click"/>
+                                </UniformGrid>
+
+                                <Border Background="{DynamicResource SubCardBgBrush}"
+                                        BorderBrush="{DynamicResource SubCardBorderBrush}"
+                                        BorderThickness="0.8"
+                                        CornerRadius="8"
+                                        Padding="8,6">
+                                    <TextBlock FontSize="9.1" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="13.5">
+                                        <Run Text="Khung giờ tự phát thông minh:" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <LineBreak/>• Tết: Giao thừa 23h; Mùng 1 (0h, 7h–10h, 19h–23h); Mùng 2–5
+                                        <LineBreak/>• 30/4 &amp; 2/9: 8h–9h30 và 20h–22h30 · Trung Thu: 18h30–22h30
+                                        <LineBreak/>• Noel: tối 24/12 và sáng/tối 25/12 (tự hoãn khi mở toàn màn hình).
+                                    </TextBlock>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- ==================================================== -->
+                    <!-- TAB 4: HỆ THỐNG, SAO LƯU & CẬP NHẬT                  -->
+                    <!-- ==================================================== -->
+                    <Grid x:Name="TabSystemPanel" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: Desktop Layer & Windows Startup -->
+                        <Border Grid.Column="0"
+                                Background="{DynamicResource WidgetCardBrush}"
+                                BorderBrush="{DynamicResource GridLineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,9">
+                            <StackPanel>
+                                <TextBlock Text="DESKTOP &amp; KHỞI ĐỘNG WINDOWS"
+                                           FontSize="9.6"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentGoldBrush}"
+                                           Margin="0,0,0,6"/>
+
+                                <UniformGrid Columns="3" Margin="0,0,0,8">
+                                    <Button x:Name="LayerDesktopBtn" Content="Desktop" Margin="0,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10.2" Click="LayerDesktop_Click"/>
+                                    <Button x:Name="LayerNormalBtn" Content="Thường" Margin="2,0,2,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10.2" Click="LayerNormal_Click"/>
+                                    <Button x:Name="LayerTopBtn" Content="Trên cùng" Margin="2,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="3,4.5" FontSize="10.2" Click="LayerTop_Click"/>
+                                </UniformGrid>
+
+                                <CheckBox x:Name="Win11WidgetOnlyCheck"
+                                          Content="Ghim trên Desktop (giữ lịch khi nhấn Win+D)"
+                                          Style="{StaticResource FluentToggleSwitchStyle}"
+                                          FontSize="10.2"
+                                          Margin="0,0,0,6"
+                                          Checked="Win11WidgetOnlyCheck_Changed"
+                                          Unchecked="Win11WidgetOnlyCheck_Changed"/>
+                                <CheckBox x:Name="SnapEdgesCheck"
+                                          Content="Tự động hít mép màn hình khi kéo thả"
+                                          Style="{StaticResource FluentToggleSwitchStyle}"
+                                          FontSize="10.2"
+                                          Margin="0,0,0,6"
+                                          Checked="SnapEdgesCheck_Changed"
+                                          Unchecked="SnapEdgesCheck_Changed"/>
+                                <CheckBox x:Name="StartupCheck"
+                                          Content="Tự động khởi động cùng Windows"
+                                          Style="{StaticResource FluentToggleSwitchStyle}"
+                                          FontSize="10.2"
+                                          Margin="0,0,0,9"
+                                          Checked="StartupCheck_Changed"
+                                          Unchecked="StartupCheck_Changed"/>
+
+                                <Button Style="{StaticResource SettingsChoiceBtnStyle}"
+                                        Padding="8,5.5"
+                                        FontSize="10.2"
+                                        ToolTip="Tạo biểu tượng mở nhanh Âm Lịch Desktop ngoài màn hình chính &amp; Start Menu"
+                                        Click="CreateShortcut_Click">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE718;" FontSize="11" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <TextBlock Text="Tạo shortcut ra Desktop &amp; Start Menu" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right: Backup/Restore + Auto-Update -->
+                        <StackPanel Grid.Column="2">
+                            <Border Background="{DynamicResource WidgetCardBrush}"
+                                    BorderBrush="{DynamicResource GridLineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="10,9"
+                                    Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="SAO LƯU &amp; KHÔI PHỤC DỮ LIỆU (.JSON)"
+                                               FontSize="9.6"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGoldBrush}"
+                                               Margin="0,0,0,4"/>
+                                    <TextBlock Text="Xuất trọn bộ cài đặt giao diện và danh sách nhắc việc ra 1 tệp .json dùng chung giữa Windows &amp; Ubuntu."
+                                               FontSize="9.4"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,7"/>
                                     <UniformGrid Columns="2">
-                                        <Button Style="{StaticResource SettingsChoiceBtnStyle}"
-                                                Padding="6,4.5"
-                                                Margin="0,0,3,0"
-                                                FontSize="9.8"
-                                                ToolTip="Tạo biểu tượng mở nhanh Âm Lịch Desktop ngoài màn hình chính"
-                                                Click="CreateShortcut_Click">
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE718;" FontSize="10.5" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <TextBlock Text="Tạo shortcut" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="CheckUpdateBtn"
-                                                Style="{StaticResource SettingsChoiceBtnStyle}"
-                                                Padding="6,4.5"
-                                                Margin="3,0,0,0"
-                                                FontSize="9.8"
-                                                ToolTip="Kiểm tra phiên bản mới từ GitHub Releases"
-                                                Click="CheckUpdateNow_Click">
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE895;" FontSize="10.5" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <TextBlock x:Name="CheckUpdateBtnText" Text="Cập nhật" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
+                                        <Button Content="Xuất bản sao lưu" Margin="0,0,3,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="6,5" FontSize="10" Click="ExportBackup_Click"/>
+                                        <Button Content="Khôi phục từ file" Margin="3,0,0,0" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="6,5" FontSize="10" Click="ImportBackup_Click"/>
                                     </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource WidgetCardBrush}"
+                                    BorderBrush="{DynamicResource GridLineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="10,9">
+                                <StackPanel>
+                                    <TextBlock Text="CẬP NHẬT PHIÊN BẢN MỚI"
+                                               FontSize="9.6"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentGoldBrush}"
+                                               Margin="0,0,0,6"/>
+                                    <CheckBox x:Name="AutoUpdateCheck"
+                                              Content="Tự động kiểm tra bản cập nhật khi mở lịch"
+                                              Style="{StaticResource FluentToggleSwitchStyle}"
+                                              FontSize="10.2"
+                                              Margin="0,0,0,8"
+                                              Checked="AutoUpdateCheck_Changed"
+                                              Unchecked="AutoUpdateCheck_Changed"/>
+                                    <Button x:Name="CheckUpdateBtn"
+                                            Style="{StaticResource SettingsChoiceBtnStyle}"
+                                            Padding="8,5.5"
+                                            FontSize="10.2"
+                                            ToolTip="Kiểm tra phiên bản mới từ GitHub Releases"
+                                            Click="CheckUpdateNow_Click">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE895;" FontSize="11" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <TextBlock x:Name="CheckUpdateBtnText" Text="Kiểm tra cập nhật ngay" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
                                     <TextBlock x:Name="UpdateCheckStatusText"
                                                Visibility="Collapsed"
                                                FontSize="9.4"
                                                Foreground="{DynamicResource HoangDaoBrush}"
                                                TextWrapping="Wrap"
-                                               Margin="0,4,0,0"/>
+                                               Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
                     </Grid>
-
-                    <!-- Full-Width Cloud & Reminder Sync Bar -->
-                    <Border Background="{DynamicResource WidgetCardBrush}"
-                            BorderBrush="{DynamicResource GridLineBrush}"
-                            BorderThickness="1"
-                            CornerRadius="10"
-                            Padding="10,7"
-                            Margin="0,8,0,0">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="ĐỒNG BỘ NHẮC VIỆC"
-                                               FontSize="9.5"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentGoldBrush}"
-                                               VerticalAlignment="Center"/>
-                                    <CheckBox x:Name="AutoGoogleCalCheck"
-                                              Content="Tự mở Google Calendar"
-                                              Style="{StaticResource FluentToggleSwitchStyle}"
-                                              FontSize="10.2"
-                                              Margin="12,0,0,0"
-                                              ToolTip="Tự mở Google Calendar điền sẵn thông tin mỗi khi thêm nhắc việc mới"
-                                              Checked="AutoGoogleCalCheck_Changed"
-                                              Unchecked="AutoGoogleCalCheck_Changed"/>
-                                </StackPanel>
-                                <TextBlock x:Name="CloudFolderStatusText"
-                                           Text="Đang lưu tại: Thư mục ứng dụng"
-                                           FontSize="9.8"
-                                           Foreground="{DynamicResource TextSecondaryBrush}"
-                                           TextTrimming="CharacterEllipsis"
-                                           Margin="0,2,8,0"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button x:Name="FolderAppBtn" Content="Tại máy" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="6,3.5" FontSize="9.6" Margin="0,0,3,0" ToolTip="Lưu reminders.json cùng thư mục file .exe" Click="UseAppFolder_Click"/>
-                                <Button x:Name="FolderGDriveBtn" Content="G.Drive" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="6,3.5" FontSize="9.6" Margin="0,0,3,0" ToolTip="Lưu vào thư mục Google Drive trên máy để tự đồng bộ" Click="UseGoogleDriveFolder_Click"/>
-                                <Button x:Name="FolderOneDriveBtn" Content="OneDrive" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="6,3.5" FontSize="9.6" Margin="0,0,3,0" ToolTip="Lưu vào thư mục OneDrive để tự đồng bộ" Click="UseOneDriveFolder_Click"/>
-                                <Button Style="{StaticResource SettingsChoiceBtnStyle}" Padding="6,3.5" FontSize="9.6" Margin="0,0,6,0" ToolTip="Chọn thư mục lưu nhắc việc bất kỳ" Click="BrowseCloudFolder_Click">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock FontFamily="{StaticResource FluentIconFont}" Text="&#xE8B7;" FontSize="10" VerticalAlignment="Center" Margin="0,0,3,0"/>
-                                        <TextBlock Text="Chọn" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Content="Sao lưu" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="6,3.5" FontSize="9.6" Margin="0,0,3,0" ToolTip="Xuất toàn bộ cài đặt &amp; nhắc việc ra 1 file .json" Click="ExportBackup_Click"/>
-                                <Button Content="Khôi phục" Style="{StaticResource SettingsChoiceBtnStyle}" Padding="6,3.5" FontSize="9.6" ToolTip="Nhập lại cài đặt &amp; nhắc việc từ file sao lưu .json" Click="ImportBackup_Click"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
+                    </Grid>
 
                     <!-- Footer Actions + Author -->
                     <Border BorderBrush="{DynamicResource GridLineBrush}"
@@ -696,27 +889,35 @@
                                     Content="Đặt lại vị trí"
                                     Style="{StaticResource SettingsChoiceBtnStyle}"
                                     Padding="10,5"
-                                    FontSize="11"
+                                    FontSize="10.5"
                                     Click="ResetPosition_Click"/>
 
                             <TextBlock x:Name="AuthorVersionText"
                                        Grid.Column="1"
-                                       Text="v2.5.0 · Tác giả: hophuonglam@outlook.com"
-                                       FontSize="10.2"
+                                       Text="v2.6.0 · Tác giả: hophuonglam@outlook.com"
+                                       FontSize="10"
                                        Foreground="{DynamicResource TextMutedBrush}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"/>
 
-                            <Button Grid.Column="2"
-                                    Content="Áp dụng"
-                                    Style="{StaticResource SettingsChoiceBtnStyle}"
-                                    Background="{DynamicResource TodayBgBrush}"
-                                    Foreground="{DynamicResource TodayTextBrush}"
-                                    BorderBrush="{DynamicResource AccentGoldBrush}"
-                                    Padding="22,5"
-                                    FontSize="11.5"
-                                    ToolTip="Lưu cài đặt và đóng cửa sổ cài đặt"
-                                    Click="ApplyButton_Click"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button Content="Hủy"
+                                        Style="{StaticResource SettingsChoiceBtnStyle}"
+                                        Padding="14,5"
+                                        Margin="0,0,6,0"
+                                        FontSize="10.8"
+                                        ToolTip="Hủy thay đổi và khôi phục trạng thái trước đó"
+                                        Click="CloseButton_Click"/>
+                                <Button Content="Áp dụng"
+                                        Style="{StaticResource SettingsChoiceBtnStyle}"
+                                        Background="{DynamicResource TodayBgBrush}"
+                                        Foreground="{DynamicResource TodayTextBrush}"
+                                        BorderBrush="{DynamicResource AccentGoldBrush}"
+                                        Padding="20,5"
+                                        FontSize="11"
+                                        ToolTip="Lưu cài đặt và đóng cửa sổ cài đặt"
+                                        Click="ApplyButton_Click"/>
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </StackPanel>

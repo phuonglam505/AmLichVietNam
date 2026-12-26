@@ -42,6 +42,9 @@ public partial class SettingsWindow : Window
     private ReminderViewFilter _draftReminderViewFilter;
     private string _draftCustomRemindersFolder = string.Empty;
     private bool _draftAutoOpenGoogleCalendar;
+    private bool _draftShowDailyProverb;
+    private bool _draftDoNotDisturbMode;
+    private int _activeTabIndex;
     private int _lastThumbIndex = -1;
 
     public SettingsWindow(MainWindow host)
@@ -128,6 +131,7 @@ public partial class SettingsWindow : Window
         CelebrationVolume = s.CelebrationVolume,
         DoNotDisturbMode = s.DoNotDisturbMode,
         IsPositionLocked = s.IsPositionLocked,
+        ShowDailyProverb = s.ShowDailyProverb,
         Win11WidgetOnlyMode = s.Win11WidgetOnlyMode,
         DisplayMode = s.DisplayMode,
         IsBlocMonthExpanded = s.IsBlocMonthExpanded,
@@ -221,8 +225,12 @@ public partial class SettingsWindow : Window
         _draftReminderViewFilter = settings.ReminderViewFilter;
         _draftCustomRemindersFolder = settings.CustomRemindersFolder ?? string.Empty;
         _draftAutoOpenGoogleCalendar = settings.AutoOpenGoogleCalendarOnAdd;
+        _draftShowDailyProverb = settings.ShowDailyProverb;
+        _draftDoNotDisturbMode = settings.DoNotDisturbMode;
 
         AutoGoogleCalCheck.IsChecked = _draftAutoOpenGoogleCalendar;
+        ShowDailyProverbCheck.IsChecked = _draftShowDailyProverb;
+        DndModeCheck.IsChecked = _draftDoNotDisturbMode;
         RefreshCloudFolderUi();
 
         OpacitySlider.Value = _draftOpacity;
@@ -255,11 +263,31 @@ public partial class SettingsWindow : Window
         CelebrationSoundCheck.IsChecked = _draftEnableCelebrationSound;
         CelebrationVolumeSlider.Value = _draftCelebrationVolume;
         CelebrationVolumeValueText.Text = $"{(int)Math.Round(_draftCelebrationVolume * 100)}%";
+        CelebrationAudioSection.Visibility = _draftEnableDesktopEffects ? Visibility.Visible : Visibility.Collapsed;
         CelebrationVolumePanel.Visibility = _draftEnableCelebrationSound ? Visibility.Visible : Visibility.Collapsed;
 
+        ApplyActiveTabVisuals();
         RefreshDraftVisuals();
         _isSyncing = false;
     }
+
+    private void ApplyActiveTabVisuals()
+    {
+        TabLayoutPanel.Visibility = _activeTabIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+        TabThemePanel.Visibility = _activeTabIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        TabReminderPanel.Visibility = _activeTabIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
+        TabSystemPanel.Visibility = _activeTabIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
+
+        SetChoiceButtonState(TabLayoutBtn, _activeTabIndex == 0);
+        SetChoiceButtonState(TabThemeBtn, _activeTabIndex == 1);
+        SetChoiceButtonState(TabReminderBtn, _activeTabIndex == 2);
+        SetChoiceButtonState(TabSystemBtn, _activeTabIndex == 3);
+    }
+
+    private void TabLayout_Click(object sender, RoutedEventArgs e) { _activeTabIndex = 0; ApplyActiveTabVisuals(); }
+    private void TabTheme_Click(object sender, RoutedEventArgs e) { _activeTabIndex = 1; ApplyActiveTabVisuals(); }
+    private void TabReminder_Click(object sender, RoutedEventArgs e) { _activeTabIndex = 2; ApplyActiveTabVisuals(); }
+    private void TabSystem_Click(object sender, RoutedEventArgs e) { _activeTabIndex = 3; ApplyActiveTabVisuals(); }
 
     public void UpdateResolvedLocationStatus(string? resolvedLocation)
     {
@@ -278,15 +306,16 @@ public partial class SettingsWindow : Window
     private void RefreshDraftVisuals()
     {
         bool isCircle = _draftShapeStyle == WidgetShapeStyle.CircularMedallion;
+        bool isCompactCustomShape = isCircle || _draftShapeStyle is WidgetShapeStyle.TearOffBloc or WidgetShapeStyle.VerticalScroll or WidgetShapeStyle.MoonPhase;
 
-        // Context-aware Display Mode buttons: Circular only supports Gọn & Thời tiết (hides Hoàng đạo & Đầy đủ!)
-        ModeHoangDaoBtn.Visibility = isCircle ? Visibility.Collapsed : Visibility.Visible;
-        ModeFullBtn.Visibility = isCircle ? Visibility.Collapsed : Visibility.Visible;
-        DisplayModeGrid.Columns = isCircle ? 2 : 4;
+        // Context-aware Display Mode buttons: Circular & Cultural shapes support Gọn & Thời tiết cleanly!
+        ModeHoangDaoBtn.Visibility = isCompactCustomShape ? Visibility.Collapsed : Visibility.Visible;
+        ModeFullBtn.Visibility = isCompactCustomShape ? Visibility.Collapsed : Visibility.Visible;
+        DisplayModeGrid.Columns = isCompactCustomShape ? 2 : 4;
 
         SetChoiceButtonState(ModeClockBtn, _draftDisplayMode == WidgetDisplayMode.ClockAndReminders);
         SetChoiceButtonState(ModeHoangDaoBtn, _draftDisplayMode == WidgetDisplayMode.AuspiciousInfo);
-        SetChoiceButtonState(ModeWeatherBtn, isCircle
+        SetChoiceButtonState(ModeWeatherBtn, isCompactCustomShape
             ? _draftDisplayMode != WidgetDisplayMode.ClockAndReminders
             : _draftDisplayMode == WidgetDisplayMode.ClockRemindersAndWeather);
         SetChoiceButtonState(ModeFullBtn, _draftDisplayMode == WidgetDisplayMode.FullCalendar);
@@ -295,12 +324,35 @@ public partial class SettingsWindow : Window
         SetChoiceButtonState(ShapeOctagonBtn, _draftShapeStyle == WidgetShapeStyle.OctagonChamfer);
         SetChoiceButtonState(ShapeWideBtn, _draftShapeStyle == WidgetShapeStyle.HorizontalWide);
         SetChoiceButtonState(ShapeCircleBtn, isCircle);
+        SetChoiceButtonState(ShapeBlocBtn, _draftShapeStyle == WidgetShapeStyle.TearOffBloc);
+        SetChoiceButtonState(ShapeScrollBtn, _draftShapeStyle == WidgetShapeStyle.VerticalScroll);
+        SetChoiceButtonState(ShapeMoonBtn, _draftShapeStyle == WidgetShapeStyle.MoonPhase);
 
         // Hide Weather Location card automatically when active mode doesn't display weather (Gọn / Hoàng đạo)
-        bool usesWeather = isCircle
+        bool usesWeather = isCompactCustomShape
             ? _draftDisplayMode != WidgetDisplayMode.ClockAndReminders
             : _draftDisplayMode is WidgetDisplayMode.ClockRemindersAndWeather or WidgetDisplayMode.FullCalendar;
         WeatherLocationCard.Visibility = usesWeather ? Visibility.Visible : Visibility.Collapsed;
+
+        // Context-aware Daily Proverb toggle: shown ONLY on shapes that have a proverb card
+        // (Đứng, Bát giác, Ngang, Xé Bloc, Tuần Trăng); completely hidden on Hình Tròn & Cuốn Thư Dọc!
+        bool supportsProverbToggle = _draftShapeStyle is WidgetShapeStyle.Rectangle
+            or WidgetShapeStyle.ArchDome
+            or WidgetShapeStyle.OctagonChamfer
+            or WidgetShapeStyle.HorizontalWide
+            or WidgetShapeStyle.TearOffBloc
+            or WidgetShapeStyle.MoonPhase;
+        ShowDailyProverbCheck.Visibility = supportsProverbToggle ? Visibility.Visible : Visibility.Collapsed;
+        if (supportsProverbToggle)
+        {
+            ShowDailyProverbCheck.Content = _draftShapeStyle switch
+            {
+                WidgetShapeStyle.HorizontalWide => "Hiện Ca dao – Tục ngữ (phía trên Nhắc việc)",
+                WidgetShapeStyle.TearOffBloc => "Hiện Ca dao – Tục ngữ trên tờ lịch Bloc",
+                WidgetShapeStyle.MoonPhase => "Hiện Ca dao – Tục ngữ (phía trên Thời tiết)",
+                _ => "Hiện Ca dao – Tục ngữ (phía trên Thời tiết)"
+            };
+        }
 
         // "Vuông" frame style doesn't apply to Circular Medallion — disable cleanly so grid stays neat
         FrameSharpBtn.IsEnabled = !isCircle;
@@ -309,18 +361,29 @@ public partial class SettingsWindow : Window
             ? "Kiểu khung Vuông không áp dụng cho lịch Hình Tròn"
             : "Góc bo sắc gọn phong cách lịch để bàn tối giản";
 
-        ModeDescText.Text = isCircle
-            ? (_draftDisplayMode == WidgetDisplayMode.ClockAndReminders
+        ModeDescText.Text = _draftShapeStyle switch
+        {
+            WidgetShapeStyle.CircularMedallion => _draftDisplayMode == WidgetDisplayMode.ClockAndReminders
                 ? "Tròn · Gọn: Đồng hồ kim số La Mã, Dương/Âm lịch & Nhắc việc trong vòng tròn."
-                : "Tròn · Thời tiết: Đồng hồ kim số La Mã, Dương/Âm lịch, Thời tiết & Nhắc việc.")
-            : _draftDisplayMode switch
+                : "Tròn · Thời tiết: Đồng hồ kim số La Mã, Dương/Âm lịch, Thời tiết & Nhắc việc.",
+            WidgetShapeStyle.TearOffBloc => _draftDisplayMode == WidgetDisplayMode.ClockAndReminders
+                ? "Lịch Xé Bloc · Gọn: Gáy đồng bộ khung, lịch tuần T2–CN, hiệu ứng lật tờ & Nhắc việc."
+                : "Lịch Xé Bloc · Thời tiết: Gáy đồng bộ khung, lịch tuần T2–CN, Thời tiết & Nhắc việc.",
+            WidgetShapeStyle.VerticalScroll => _draftDisplayMode == WidgetDisplayMode.ClockAndReminders
+                ? "Cuốn Thư Dọc · Gọn: Trục tranh thư pháp mảnh gọn sát mép màn hình & Nhắc việc."
+                : "Cuốn Thư Dọc · Thời tiết: Trục tranh thư pháp mảnh gọn kèm Thời tiết & Nhắc việc.",
+            WidgetShapeStyle.MoonPhase => _draftDisplayMode == WidgetDisplayMode.ClockAndReminders
+                ? "Tuần Trăng · Gọn: Pha Mặt Trăng thiên văn thực tế, đếm ngược Rằm/Mùng 1 & Nhắc việc."
+                : "Tuần Trăng · Thời tiết: Pha Mặt Trăng thiên văn, đếm ngược Rằm/Mùng 1, Thời tiết & Nhắc việc.",
+            _ => _draftDisplayMode switch
             {
                 WidgetDisplayMode.ClockAndReminders => "Gọn: Dương/Âm lịch, Đồng hồ ngày giờ & Nhắc việc (mở lịch tháng bằng nút ▾).",
                 WidgetDisplayMode.AuspiciousInfo => "Hoàng đạo: Dương/Âm lịch, Mệnh ngày, Giờ hoàng đạo, Tuổi xung & Nhắc việc.",
                 WidgetDisplayMode.ClockRemindersAndWeather => "Thời tiết: Dương/Âm lịch, Đồng hồ, Thời tiết trực tiếp & Nhắc việc.",
                 WidgetDisplayMode.FullCalendar => "Đầy đủ: Dương/Âm lịch, Đồng hồ, Thời tiết, Hoàng đạo, Lịch tháng & Nhắc việc.",
                 _ => string.Empty
-            };
+            }
+        };
 
         SetChoiceButtonState(BgNoneBtn, _draftBgMode == WidgetBackgroundMode.None);
         SetChoiceButtonState(BgRandomBtn, _draftBgMode == WidgetBackgroundMode.Random);
@@ -387,6 +450,10 @@ public partial class SettingsWindow : Window
         SetChoiceButtonState(RemViewWeekBtn, _draftReminderViewFilter == ReminderViewFilter.ByWeek);
         SetChoiceButtonState(RemViewAllBtn, _draftReminderViewFilter == ReminderViewFilter.All);
 
+        CelebrationAudioSection.Visibility = _draftEnableDesktopEffects ? Visibility.Visible : Visibility.Collapsed;
+        CelebrationVolumePanel.Visibility = _draftEnableCelebrationSound ? Visibility.Visible : Visibility.Collapsed;
+
+        ApplyActiveTabVisuals();
         RefreshCloudFolderUi();
     }
 
@@ -412,7 +479,9 @@ public partial class SettingsWindow : Window
             fixedBackgroundIndex: _draftFixedBgIndex,
             backgroundOpacity: _draftBgOpacity,
             alertPosition: _draftAlertPosition,
-            reminderViewFilter: _draftReminderViewFilter);
+            reminderViewFilter: _draftReminderViewFilter,
+            showDailyProverb: _draftShowDailyProverb,
+            doNotDisturbMode: _draftDoNotDisturbMode);
         RefreshDraftVisuals();
     }
 
@@ -450,6 +519,27 @@ public partial class SettingsWindow : Window
         {
             _draftFrameStyle = WidgetFrameStyle.ModernGlass;
         }
+        PushLivePreview();
+    }
+
+    private void SelectCulturalShape(WidgetShapeStyle shape)
+    {
+        _draftShapeStyle = shape;
+        if (_draftDisplayMode is WidgetDisplayMode.FullCalendar or WidgetDisplayMode.AuspiciousInfo)
+        {
+            _draftDisplayMode = WidgetDisplayMode.ClockRemindersAndWeather;
+        }
+        PushLivePreview();
+    }
+
+    private void ShapeBloc_Click(object sender, RoutedEventArgs e) => SelectCulturalShape(WidgetShapeStyle.TearOffBloc);
+    private void ShapeScroll_Click(object sender, RoutedEventArgs e) => SelectCulturalShape(WidgetShapeStyle.VerticalScroll);
+    private void ShapeMoon_Click(object sender, RoutedEventArgs e) => SelectCulturalShape(WidgetShapeStyle.MoonPhase);
+
+    private void ShowDailyProverbCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isSyncing) return;
+        _draftShowDailyProverb = ShowDailyProverbCheck.IsChecked == true;
         PushLivePreview();
     }
 
@@ -683,7 +773,16 @@ public partial class SettingsWindow : Window
     {
         if (_isSyncing) return;
         _draftEnableDesktopEffects = DesktopEffectsCheck.IsChecked == true;
+        CelebrationAudioSection.Visibility = _draftEnableDesktopEffects ? Visibility.Visible : Visibility.Collapsed;
         if (!_draftEnableDesktopEffects) _host.StopDesktopCelebration();
+        PushLivePreview();
+    }
+
+    private void DndModeCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isSyncing) return;
+        _draftDoNotDisturbMode = DndModeCheck.IsChecked == true;
+        if (_draftDoNotDisturbMode) _host.StopDesktopCelebration();
         PushLivePreview();
     }
 
@@ -863,7 +962,9 @@ public partial class SettingsWindow : Window
             alertPosition: _draftAlertPosition,
             reminderViewFilter: _draftReminderViewFilter,
             customRemindersFolder: _draftCustomRemindersFolder,
-            autoOpenGoogleCalendarOnAdd: _draftAutoOpenGoogleCalendar);
+            autoOpenGoogleCalendarOnAdd: _draftAutoOpenGoogleCalendar,
+            showDailyProverb: _draftShowDailyProverb,
+            doNotDisturbMode: _draftDoNotDisturbMode);
 
         _isCommitted = true;
         Close();

@@ -10,7 +10,7 @@
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
-    <Version>2.5.0</Version>
+    <Version>2.6.0</Version>
     <Product>Âm Lịch Desktop (Ubuntu)</Product>
     <Authors>hophuonglam@outlook.com</Authors>
     <Description>Phần mềm Âm Lịch Việt Nam đặt trên màn hình Desktop cho Ubuntu Linux</Description>
@@ -40,6 +40,8 @@
     <Compile Include="..\AmLichDesktop\Services\WeatherService.cs" Link="Shared\Services\WeatherService.cs" />
     <Compile Include="..\AmLichDesktop\Services\CloudSyncHelper.cs" Link="Shared\Services\CloudSyncHelper.cs" />
     <Compile Include="..\AmLichDesktop\Services\UpdateService.cs" Link="Shared\Services\UpdateService.cs" />
+    <Compile Include="..\AmLichDesktop\Services\VietnameseProverbService.cs" Link="Shared\Services\VietnameseProverbService.cs" />
+    <Compile Include="..\AmLichDesktop\Services\LunarPhaseService.cs" Link="Shared\Services\LunarPhaseService.cs" />
   </ItemGroup>
 
   <!-- Embed app logo, all 30 Vietnamese heritage backgrounds, and real holiday audio -->

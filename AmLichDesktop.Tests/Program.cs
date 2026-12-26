@@ -448,5 +448,42 @@ var parsedUpdate = UpdateService.ParseGitHubReleaseJson(mockGhJson, isLinux: tru
 AssertEqual("ParseGitHubReleaseJson tag", "v2.6.0", parsedUpdate?.TagName);
 AssertEqual("ParseGitHubReleaseJson asset", "AmLichVietNam-2.6.0-Ubuntu-amd64.deb", parsedUpdate?.RecommendedAsset?.Name);
 
+// 16. Vietnamese Proverb Service & Astronomical Moon Phase Service (Hướng 1 Cultural Shapes)
+AssertEqual("Proverb collection has >= 365 entries", true, VietnameseProverbService.Count >= 365);
+AssertEqual("Proverb collection has zero duplicates", VietnameseProverbService.Count,
+    VietnameseProverbService.All.Select(p => p.Text).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+var tet2026 = new DateTime(2026, 2, 17); // Mùng 1 Tết Bính Ngọ
+var tetProverb = VietnameseProverbService.GetForDate(tet2026, LunarCalendarEngine.GetLunarDate(tet2026));
+AssertEqual("Tet proverb is dedicated holiday couplet", "Chúc Tết Nguyên Đán", tetProverb.Source);
+var sep2 = new DateTime(2026, 9, 2);
+var sep2Proverb = VietnameseProverbService.GetForDate(sep2, LunarCalendarEngine.GetLunarDate(sep2));
+AssertEqual("Sep 2 proverb mentions Quoc khanh", true, sep2Proverb.Source.Contains("2/9"));
+var nov24 = new DateTime(2026, 11, 24);
+var nov24Proverb = VietnameseProverbService.GetForDate(nov24, LunarCalendarEngine.GetLunarDate(nov24));
+AssertEqual("Nov 24 proverb is Culture Day", true, nov24Proverb.Source.Contains("24/11"));
+var ordinaryDay = new DateTime(2026, 5, 12);
+var ordinaryProverb = VietnameseProverbService.GetForDate(ordinaryDay, LunarCalendarEngine.GetLunarDate(ordinaryDay));
+AssertEqual("Ordinary day proverb non-empty", true, !string.IsNullOrWhiteSpace(ordinaryProverb.Text));
+
+// Moon Phase: Mùng 1 (17/02/2026) = New Moon (~0..5%), Rằm tháng Giêng (03/03/2026) = Full Moon (>=96%)
+var newMoonInfo = LunarPhaseService.GetPhaseInfo(tet2026);
+AssertEqual("Mung 1 DaysToNewMoon is 0", 0, newMoonInfo.DaysToNewMoon);
+AssertEqual("Mung 1 illumination is low (<= 6%)", true, newMoonInfo.IlluminationPercent <= 6.0);
+AssertEqual("Mung 1 phase name is Trang non", true, newMoonInfo.PhaseNameVi.Contains("Trăng non"));
+
+var ramThangGieng = new DateTime(2026, 3, 3); // 15/1 ÂL 2026
+var fullMoonInfo = LunarPhaseService.GetPhaseInfo(ramThangGieng);
+AssertEqual("Ram DaysToFullMoon is 0", 0, fullMoonInfo.DaysToFullMoon);
+AssertEqual("Ram illumination is near full (>= 96%)", true, fullMoonInfo.IlluminationPercent >= 96.0);
+AssertEqual("Ram phase name is Trang tron", true, fullMoonInfo.PhaseNameVi.Contains("Trăng tròn"));
+
+// Verify SVG lit path generator across all key phases (New, Waxing Crescent, First Quarter, Full, Waning Gibbous, Waning Crescent)
+AssertEqual("Moon SVG empty at phase 0.0", string.Empty, LunarPhaseService.BuildLitMoonPathData(69, 69, 52, 0.0));
+AssertEqual("Moon SVG valid at waxing crescent 0.15", true, LunarPhaseService.BuildLitMoonPathData(69, 69, 52, 0.15).StartsWith("M "));
+AssertEqual("Moon SVG valid at first quarter 0.25", true, LunarPhaseService.BuildLitMoonPathData(69, 69, 52, 0.25).Contains(" A "));
+AssertEqual("Moon SVG valid at full moon 0.50", true, LunarPhaseService.BuildLitMoonPathData(69, 69, 52, 0.50).EndsWith(" Z"));
+AssertEqual("Moon SVG valid at waning gibbous 0.65", true, LunarPhaseService.BuildLitMoonPathData(69, 69, 52, 0.65).EndsWith(" Z"));
+AssertEqual("Moon SVG valid at waning crescent 0.85", true, LunarPhaseService.BuildLitMoonPathData(69, 69, 52, 0.85).EndsWith(" Z"));
+
 Console.WriteLine($"\nSummary: {passed} passed, {failed} failed.");
 return failed == 0 ? 0 : 1;
