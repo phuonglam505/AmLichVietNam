@@ -9,14 +9,14 @@
 ## 1. Hướng dẫn cho Ubuntu Linux (64-bit: Ubuntu 22.04 / 24.04 / 26.04)
 
 ### Cài đặt mới (1 lệnh duy nhất)
-Mở **Terminal** (`Ctrl + Alt + T`) và dán lệnh sau để tải trực tiếp gói `.deb` mới nhất (`v2.6.0`) từ GitHub và cài đặt:
+Mở **Terminal** (`Ctrl + Alt + T`) và dán lệnh sau để tải trực tiếp gói `.deb` mới nhất (`v2.6.1`) từ GitHub và cài đặt:
 ```bash
-curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.6.0/AmLichVietNam-2.6.0-Ubuntu-amd64.deb && sudo apt install -y /tmp/amlich.deb && rm -f /tmp/amlich.deb
+curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.6.1/AmLichVietNam-2.6.1-Ubuntu-amd64.deb && sudo apt install -y /tmp/amlich.deb && rm -f /tmp/amlich.deb
 ```
 
 *(Hoặc nếu bạn đã tải sẵn file `.deb` từ mục [Releases](https://github.com/phuonglam505/AmLichVietNam/releases/latest) về thư mục `Downloads`:)*
 ```bash
-sudo apt install ~/Downloads/AmLichVietNam-2.6.0-Ubuntu-amd64.deb
+sudo apt install ~/Downloads/AmLichVietNam-2.6.1-Ubuntu-amd64.deb
 ```
 
 Sau khi cài đặt xong, mở **Âm Lịch Việt Nam** trong Menu ứng dụng (*Show Apps*) hoặc khởi chạy từ Terminal:
@@ -31,16 +31,16 @@ amlich-vietnam &
 
 ---
 
-### Cập nhật lên phiên bản mới (`v2.6.0`)
+### Cập nhật lên phiên bản mới (`v2.6.1`)
 > Từ bản `v2.5.0` trở lên, ứng dụng có tính năng **tự động kiểm tra và cập nhật 1 chạm** ngay trong giao diện! Bạn cũng có thể cập nhật thủ công bằng 1 lệnh dưới đây — **giữ nguyên 100% cài đặt giao diện, vị trí lịch và dữ liệu nhắc việc**:
 ```bash
 pkill -f AmLichUbuntu 2>/dev/null || true
-curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.6.0/AmLichVietNam-2.6.0-Ubuntu-amd64.deb && sudo apt install -y --reinstall /tmp/amlich.deb && rm -f /tmp/amlich.deb
+curl -fSL -o /tmp/amlich.deb https://github.com/phuonglam505/AmLichVietNam/releases/download/v2.6.1/AmLichVietNam-2.6.1-Ubuntu-amd64.deb && sudo apt install -y --reinstall /tmp/amlich.deb && rm -f /tmp/amlich.deb
 ```
 *(Nếu đã tải sẵn file `.deb` vào `Downloads`, chỉ cần chạy:)*
 ```bash
 pkill -f AmLichUbuntu 2>/dev/null || true
-sudo apt install --reinstall ~/Downloads/AmLichVietNam-2.6.0-Ubuntu-amd64.deb
+sudo apt install --reinstall ~/Downloads/AmLichVietNam-2.6.1-Ubuntu-amd64.deb
 ```
 Sau khi cập nhật xong, mở lại **Âm Lịch Việt Nam** từ Menu ứng dụng hoặc gõ `amlich-vietnam &`.
 
@@ -67,15 +67,15 @@ rm -f ~/.config/autostart/amlich-desktop.desktop ~/.local/share/applications/aml
 ## 2. Hướng dẫn cho Windows 10 / 11 (64-bit)
 
 1. Tại trang [Releases](https://github.com/phuonglam505/AmLichVietNam/releases/latest), chọn 1 trong 2 bản rời:
-   - **Bản gọn (`AmLichVietNam-2.6.0-Windows-x64.exe`, ~4.8 MB):** Siêu nhẹ, yêu cầu [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/9.0).
-   - **Bản độc lập (`AmLichVietNam-2.6.0-Windows-Standalone-x64.exe`, ~167 MB):** Tích hợp sẵn runtime, tải về nhấp đúp chạy ngay không cần cài thêm gì.
+   - **Bản gọn (`AmLichVietNam-2.6.1-Windows-x64.exe`, ~4.9 MB):** Siêu nhẹ, yêu cầu [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/9.0).
+   - **Bản độc lập (`AmLichVietNam-2.6.1-Windows-Standalone-x64.exe`, ~75.6 MB):** Tích hợp sẵn runtime, tải về nhấp đúp chạy ngay không cần cài thêm gì.
    - Hoặc cài đặt trực tiếp từ **Microsoft Store** (tìm **`Âm lịch - Việt Nam`**).
 2. Bấm biểu tượng **Bánh răng (Cài đặt)** trên lịch để chọn 1 trong 7 hình dáng, 7 chủ đề màu, 15 khung viền, 30 ảnh nền di sản và bật **Tự động khởi động cùng Windows** (tự phục hồi khi chuyển máy/đổi thư mục).
 3. Từ bản `v2.5.0` trở đi, ứng dụng **tự động thông báo & cập nhật 1 chạm** khi có phiên bản mới (giữ nguyên toàn bộ `settings.json` và `reminders.json`).
 
 ---
 
-## 3. Tính năng nổi bật (v2.6.0)
+## 3. Tính năng nổi bật (v2.6.1)
 
 - **7 hình dáng lịch Đậm chất Việt Nam & Hiện đại (mới thêm 3 kiểu trong v2.6.0!):**
   1. **Đứng (Lịch Bloc chuẩn)** · 2. **Bát giác 8 cạnh cổ điển** · 3. **Ngang 2 cột cân đối** · 4. **Hình Tròn đồng hồ kim giờ/phút & số La Mã mờ**

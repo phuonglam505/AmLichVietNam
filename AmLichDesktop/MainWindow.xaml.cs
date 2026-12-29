@@ -51,7 +51,6 @@ public partial class MainWindow : Window
     private bool _isExiting;
     private IntPtr _foregroundEventHook;
     private Win32Helper.WinEventDelegate? _foregroundEventCallback;
-    private bool _isShowingDesktop;
     private bool _suppressBottomForce;
     private string? _editingReminderId;
     private DesktopCelebrationOverlay? _celebrationOverlay;
@@ -1039,9 +1038,32 @@ public partial class MainWindow : Window
         InstallDesktopForegroundHook();
         Microsoft.Win32.SystemEvents.TimeChanged += SystemEvents_TimeOrPowerChanged;
         Microsoft.Win32.SystemEvents.PowerModeChanged += SystemEvents_PowerModeChanged;
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += SystemEvents_DisplaySettingsChanged;
+        Activated += MainWindow_ActivatedOrDeactivated;
+        Deactivated += MainWindow_ActivatedOrDeactivated;
         ApplyLayerMode();
         ApplyAcrylicBlur();
     }
+
+    private void SystemEvents_DisplaySettingsChanged(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (IsVisible && !_isSettingsPreviewActive && IsDesktopBottomModeActive())
+            {
+                EnsurePinnedUnderOtherWindows();
+            }
+        });
+    }
+
+    private void MainWindow_ActivatedOrDeactivated(object? sender, EventArgs e)
+    {
+        if (!IsVisible || _isSettingsPreviewActive || !IsDesktopBottomModeActive()) return;
+        Dispatcher.BeginInvoke(EnsurePinnedUnderOtherWindows);
+    }
+
+    private bool IsDesktopBottomModeActive() =>
+        _settings.Win11WidgetOnlyMode || _settings.LayerMode == WidgetLayerMode.DesktopBottom;
 
     private void SystemEvents_TimeOrPowerChanged(object? sender, EventArgs e)
     {
@@ -1049,6 +1071,10 @@ public partial class MainWindow : Window
         {
             _trayService.UpdateCalendarIcon(DateTime.Today, LunarCalendarEngine.GetLunarDate(DateTime.Today));
             MidnightTimer_Tick(this, EventArgs.Empty);
+            if (IsVisible && !_isSettingsPreviewActive && IsDesktopBottomModeActive())
+            {
+                EnsurePinnedUnderOtherWindows();
+            }
         });
     }
 
@@ -1089,53 +1115,50 @@ public partial class MainWindow : Window
         uint dwmsEventTime)
     {
         if (!IsVisible || hwnd == IntPtr.Zero || _isSettingsPreviewActive) return;
-        if (!_settings.Win11WidgetOnlyMode && _settings.LayerMode != WidgetLayerMode.DesktopBottom) return;
+        if (!IsDesktopBottomModeActive()) return;
 
-        var myHwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd == myHwnd) return;
         if (_settingsWindow is not null && hwnd == new WindowInteropHelper(_settingsWindow).Handle) return;
 
-        if (Win32Helper.IsDesktopShellWindow(hwnd))
+        EnsurePinnedUnderOtherWindows();
+
+        if (_settings.Win11WidgetOnlyMode && Win32Helper.IsDesktopShellWindow(hwnd))
         {
-            _isShowingDesktop = true;
-            if (_settings.Win11WidgetOnlyMode)
+            // Re-anchor once after Windows 11 Win+D Show Desktop animation finishes (~90ms).
+            // Never uses HWND_TOP: if other apps remain open above the desktop, widget stays underneath them.
+            _ = Task.Delay(90).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
             {
-                RaiseWidgetAboveRaisedDesktop();
-                // Re-confirm once after Windows 11 Show Desktop animation finishes (~80ms)
-                _ = Task.Delay(80).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+                if (IsVisible && !_isSettingsPreviewActive && IsDesktopBottomModeActive())
                 {
-                    if (_isShowingDesktop && _settings.Win11WidgetOnlyMode && IsVisible)
-                    {
-                        RaiseWidgetAboveRaisedDesktop();
-                    }
-                }));
-            }
-        }
-        else
-        {
-            _isShowingDesktop = false;
-            _suppressBottomForce = true;
-            try
-            {
-                Win32Helper.SendToDesktopBottom(this);
-            }
-            finally
-            {
-                _suppressBottomForce = false;
-            }
+                    EnsurePinnedUnderOtherWindows();
+                }
+            }));
         }
     }
 
-    private void RaiseWidgetAboveRaisedDesktop()
+    private void EnsurePinnedUnderOtherWindows()
     {
+        if (!IsVisible || _isSettingsPreviewActive || !IsDesktopBottomModeActive()) return;
+
         _suppressBottomForce = true;
         try
         {
-            if (WindowState == WindowState.Minimized)
+            if (Topmost)
             {
-                WindowState = WindowState.Normal;
+                Topmost = false;
             }
-            Win32Helper.BringAboveRaisedDesktop(this);
+
+            if (_settings.Win11WidgetOnlyMode)
+            {
+                if (WindowState == WindowState.Minimized)
+                {
+                    WindowState = WindowState.Normal;
+                }
+                Win32Helper.PlaceDirectlyAboveDesktop(this);
+            }
+            else
+            {
+                Win32Helper.SendToDesktopBottom(this);
+            }
         }
         finally
         {
@@ -1281,6 +1304,9 @@ public partial class MainWindow : Window
         _weatherCts?.Dispose();
         Microsoft.Win32.SystemEvents.TimeChanged -= SystemEvents_TimeOrPowerChanged;
         Microsoft.Win32.SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= SystemEvents_DisplaySettingsChanged;
+        Activated -= MainWindow_ActivatedOrDeactivated;
+        Deactivated -= MainWindow_ActivatedOrDeactivated;
         if (_foregroundEventHook != IntPtr.Zero)
         {
             Win32Helper.UnhookWinEvent(_foregroundEventHook);
@@ -1312,12 +1338,11 @@ public partial class MainWindow : Window
         }
 
         if (msg == Win32Helper.WmWindowPosChanging &&
-            (_settings.Win11WidgetOnlyMode || _settings.LayerMode == WidgetLayerMode.DesktopBottom) &&
-            !_isShowingDesktop &&
+            IsDesktopBottomModeActive() &&
             !_suppressBottomForce &&
             !_isSettingsPreviewActive)
         {
-            Win32Helper.ForceBottomInWindowPosChanging(lParam);
+            Win32Helper.ForceBottomInWindowPosChanging(hwnd, lParam, _settings.Win11WidgetOnlyMode);
         }
         else if (msg == Win32Helper.WmSettingChange && wParam.ToInt32() == Win32Helper.SpiSetDeskWallpaper)
         {
@@ -1389,6 +1414,12 @@ public partial class MainWindow : Window
 
         CheckDueReminders();
         CheckAutoCelebrationSchedule();
+
+        // Lightweight O(1) desktop Z-order watchdog (no-op when already anchored beneath other apps)
+        if (IsVisible && !_isSettingsPreviewActive && IsDesktopBottomModeActive())
+        {
+            EnsurePinnedUnderOtherWindows();
+        }
 
         // Trim unused working-set pages every 5 minutes when idle (5 ticks = 5 minutes!)
         _idleTrimTickCounter++;
@@ -1499,7 +1530,14 @@ public partial class MainWindow : Window
         {
             WindowState = WindowState.Normal;
         }
-        Activate();
+        if (IsDesktopBottomModeActive())
+        {
+            EnsurePinnedUnderOtherWindows();
+        }
+        else
+        {
+            Activate();
+        }
     }
 
     private void OpenDateLookup_Click(object sender, RoutedEventArgs e) => OpenDateLookupWindow();
@@ -2079,7 +2117,6 @@ public partial class MainWindow : Window
         if (_settings.Win11WidgetOnlyMode)
         {
             Topmost = false;
-            _isShowingDesktop = Win32Helper.IsDesktopCurrentlyForeground();
             _suppressBottomForce = true;
             try
             {
@@ -2092,7 +2129,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        _isShowingDesktop = false;
         _suppressBottomForce = true;
         try
         {

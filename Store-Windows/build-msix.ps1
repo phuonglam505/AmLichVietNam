@@ -16,7 +16,7 @@ param(
     [string]$Publisher = "CN=B8E773C5-32C7-4655-9B42-80922804408B",
     [string]$PublisherDisplayName = "hophuonglam",
     [string]$DisplayName = "Âm lịch - Việt Nam",
-    [string]$Version = "2.6.0.0",
+    [string]$Version = "2.6.1.0",
     [switch]$SelfSign
 )
 
@@ -24,11 +24,18 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $csproj = Join-Path $root "AmLichDesktop\AmLichDesktop.csproj"
 $stageDir = Join-Path $root "Store-Windows\bin\msix-stage"
+$priConfig = Join-Path $root "Store-Windows\bin\priconfig.xml"
 $outDir = Join-Path $root "Publish-Store"
-$outMsix = Join-Path $outDir "AmLichVietNam-$Version-x64.msix"
+$suffix = if ($SelfSign) { "SignedTest" } else { "StoreUpload" }
+$outMsix = Join-Path $outDir "AmLichVietNam-$Version-x64-$suffix.msix"
 
-# 1. Tìm makeappx.exe & signtool.exe từ Windows SDK
+# 1. Tìm makeappx.exe, makepri.exe & signtool.exe từ Windows SDK
 $makeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "makeappx.exe" -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -match "\\x64\\" } |
+    Sort-Object FullName -Descending |
+    Select-Object -First 1 -ExpandProperty FullName
+
+$makePri = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "makepri.exe" -ErrorAction SilentlyContinue |
     Where-Object { $_.FullName -match "\\x64\\" } |
     Sort-Object FullName -Descending |
     Select-Object -First 1 -ExpandProperty FullName
@@ -60,6 +67,40 @@ $manifest = $manifest.Replace("__PUBLISHER_DISPLAY_NAME__", $PublisherDisplayNam
 $manifest = $manifest.Replace("__DISPLAY_NAME__", $DisplayName)
 $manifest = $manifest.Replace("__VERSION__", $Version)
 [System.IO.File]::WriteAllText((Join-Path $stageDir "AppxManifest.xml"), $manifest, (New-Object System.Text.UTF8Encoding($false)))
+
+if ($makePri) {
+    Write-Host "[2.5/4] Tạo resources.pri thống nhất bằng MakePri (kích hoạt icon .scale-200/.scale-400 & unplated)..." -ForegroundColor Cyan
+    # Đưa riêng thư mục Assets\ vào thư mục nguồn tạm để MakePri chỉ lập chỉ mục Assets\* với đường dẫn chuẩn Files/Assets/*.png (không tách .pri, không dính thư mục ngôn ngữ .NET)
+    $priSrcDir = Join-Path $root "Store-Windows\bin\pri-src"
+    if (Test-Path $priSrcDir) { Remove-Item -Recurse -Force $priSrcDir }
+    $priAssetsDir = Join-Path $priSrcDir "Assets"
+    New-Item -ItemType Directory -Force -Path $priAssetsDir | Out-Null
+    Copy-Item -Path (Join-Path $assetsDst "*.png") -Destination $priAssetsDir -Force
+
+    $priXml = @"
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<resources targetOsVersion="10.0.0" majorVersion="1">
+  <index root="\" startIndexAt="\">
+    <default>
+      <qualifier name="Language" value="vi-VN"/>
+      <qualifier name="Contrast" value="standard"/>
+      <qualifier name="Scale" value="200"/>
+      <qualifier name="HomeRegion" value="001"/>
+      <qualifier name="TargetSize" value="256"/>
+      <qualifier name="LayoutDirection" value="LTR"/>
+      <qualifier name="DXFeatureLevel" value="DX9"/>
+      <qualifier name="Configuration" value=""/>
+      <qualifier name="AlternateForm" value=""/>
+      <qualifier name="Platform" value="UAP"/>
+    </default>
+    <indexer-config type="folder" foldernameAsQualifier="true" filenameAsQualifier="true" qualifierDelimiter="."/>
+  </index>
+</resources>
+"@
+    [System.IO.File]::WriteAllText($priConfig, $priXml, (New-Object System.Text.UTF8Encoding($false)))
+    & $makePri new /pr $priSrcDir /cf $priConfig /mn (Join-Path $stageDir "AppxManifest.xml") /of (Join-Path $stageDir "resources.pri") /o
+    if ($LASTEXITCODE -ne 0) { throw "makepri new thất bại." }
+}
 
 Write-Host "[3/4] Đóng gói MSIX bằng MakeAppx..." -ForegroundColor Cyan
 if (Test-Path $outMsix) { Remove-Item -Force $outMsix }

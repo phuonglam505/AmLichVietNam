@@ -21,7 +21,7 @@
     <DisplayName>__DISPLAY_NAME__</DisplayName>
     <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <Description>Lịch Âm Dương Việt Nam đặt trên màn hình Desktop với 4 hình dáng (Đứng, Bát giác, Ngang, Tròn đồng hồ La Mã), 15 khung viền cổ điển Việt Nam, 30 ảnh nền di sản, dự báo thời tiết 5 ngày, tra cứu đổi ngày Âm-Dương và nhắc việc thông minh.</Description>
+    <Description>Lịch Âm Dương Việt Nam đặt trên màn hình Desktop với 7 hình dáng (Đứng, Bát giác, Ngang, Tròn đồng hồ La Mã, Lịch Xé Bloc kèm lịch tuần, Cuốn Thư Dọc, Tuần Trăng Âm Lịch), 441+ câu Ca dao – Tục ngữ, 15 khung viền cổ điển Việt Nam, 30 ảnh nền di sản, dự báo thời tiết 5 ngày, tra cứu đổi ngày Âm-Dương và nhắc việc thông minh.</Description>
   </Properties>
 
   <Dependencies>
@@ -41,7 +41,7 @@
       <uap:VisualElements
         DisplayName="__DISPLAY_NAME__"
         Description="Lịch Âm Dương, Thời tiết &amp; Nhắc việc Việt Nam trên màn hình Desktop"
-        BackgroundColor="#1A2E1E"
+        BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square310x310Logo="Assets\LargeTile.png" ShortName="Âm Lịch VN">
@@ -51,7 +51,7 @@
             <uap:ShowOn Tile="square310x310Logo" />
           </uap:ShowNameOnTiles>
         </uap:DefaultTile>
-        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#1A2E1E" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#240C0C" />
       </uap:VisualElements>
       <Extensions>
         <desktop:Extension Category="windows.startupTask" Executable="AmLichDesktop.exe" EntryPoint="Windows.FullTrustApplication">

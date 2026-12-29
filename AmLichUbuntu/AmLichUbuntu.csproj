@@ -10,7 +10,7 @@
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
-    <Version>2.6.0</Version>
+    <Version>2.6.1</Version>
     <Product>Âm Lịch Desktop (Ubuntu)</Product>
     <Authors>hophuonglam@outlook.com</Authors>
     <Description>Phần mềm Âm Lịch Việt Nam đặt trên màn hình Desktop cho Ubuntu Linux</Description>

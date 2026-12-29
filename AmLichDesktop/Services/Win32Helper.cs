@@ -11,10 +11,13 @@ public static class Win32Helper
 {
     private const int GwlExStyle = -20;
     private const int GwlHwndParent = -8;
+    private const int WsExTopMost = 0x00000008;
     private const int WsExToolWindow = 0x00000080;
     private const int WsExAppWindow = 0x00040000;
     private const int WsExTransparent = 0x00000020;
     private const int WsExNoActivate = 0x08000000;
+    private const uint GwHwndNext = 2;
+    private const uint GwHwndPrev = 3;
 
     public const int WmWindowPosChanging = 0x0046;
     public const int WmSettingChange = 0x001A;
@@ -67,6 +70,26 @@ public static class Win32Helper
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetParent(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
+    private static extern IntPtr GetWindowLongPtr64(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
+    private static extern int GetWindowLong32(IntPtr hWnd, int nIndex);
+
+    private static IntPtr GetWindowLongPtrCompat(IntPtr hWnd, int nIndex)
+    {
+        return IntPtr.Size == 8
+            ? GetWindowLongPtr64(hWnd, nIndex)
+            : new IntPtr(GetWindowLong32(hWnd, nIndex));
+    }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
@@ -410,37 +433,86 @@ public static class Win32Helper
         if (enable)
         {
             IntPtr desktopOwner = GetDesktopShellOwnerHandle();
-            if (desktopOwner != IntPtr.Zero)
+            if (desktopOwner != IntPtr.Zero && GetWindowLongPtrCompat(hwnd, GwlHwndParent) != desktopOwner)
             {
                 SetWindowLongPtrCompat(hwnd, GwlHwndParent, desktopOwner);
             }
 
-            if (IsDesktopCurrentlyForeground())
-            {
-                BringAboveRaisedDesktop(window);
-            }
-            else
-            {
-                SendToDesktopBottom(window);
-            }
+            PlaceDirectlyAboveDesktop(window, desktopOwner);
         }
         else
         {
-            SetWindowLongPtrCompat(hwnd, GwlHwndParent, IntPtr.Zero);
+            if (GetWindowLongPtrCompat(hwnd, GwlHwndParent) != IntPtr.Zero)
+            {
+                SetWindowLongPtrCompat(hwnd, GwlHwndParent, IntPtr.Zero);
+            }
         }
     }
 
+    private static bool IsTopMostWindow(IntPtr hwnd) =>
+        hwnd != IntPtr.Zero && (GetWindowLong(hwnd, GwlExStyle) & WsExTopMost) != 0;
+
     /// <summary>
-    /// Raises the pinned desktop widget cleanly ABOVE the raised Win+D Desktop (WorkerW/Progman)
-    /// without stealing focus or becoming TopMost over future apps.
+    /// Computes the exact Win32 hWndInsertAfter anchor that places <paramref name="myHwnd"/>
+    /// strictly BELOW every normal application window and strictly ABOVE the desktop shell
+    /// (<paramref name="desktopOwner"/> hosting wallpaper/icons).
+    /// Returns IntPtr.Zero when <paramref name="myHwnd"/> is ALREADY in that exact slot.
     /// </summary>
-    public static void BringAboveRaisedDesktop(Window window)
+    private static IntPtr ResolveDesktopAnchorInsertAfter(IntPtr myHwnd, IntPtr desktopOwner, out bool alreadyAnchored)
+    {
+        alreadyAnchored = false;
+        if (desktopOwner == IntPtr.Zero)
+        {
+            return HwndBottom;
+        }
+
+        // Walk upward from desktopOwner skipping invisible helper windows (e.g. Default IME / MSCTFIME UI)
+        // to find the first VISIBLE window above the desktop shell.
+        IntPtr cur = GetWindow(desktopOwner, GwHwndPrev);
+        IntPtr firstNonSelf = IntPtr.Zero;
+        int guard = 0;
+        while (cur != IntPtr.Zero && guard++ < 64)
+        {
+            if (cur == myHwnd)
+            {
+                // No visible window sits between myHwnd and desktopOwner -> already anchored right above desktop!
+                alreadyAnchored = true;
+                return IntPtr.Zero;
+            }
+
+            if (IsWindowVisible(cur))
+            {
+                firstNonSelf = cur;
+                break;
+            }
+
+            cur = GetWindow(cur, GwHwndPrev);
+        }
+
+        // If no visible non-TopMost window sits above desktopOwner (genuine Win+D Show Desktop),
+        // HWND_NOTOPMOST places our widget immediately above desktopOwner & below the Taskbar.
+        if (firstNonSelf == IntPtr.Zero || IsTopMostWindow(firstNonSelf))
+        {
+            return HwndNoTopMost;
+        }
+
+        // Normal state (other visible apps are open above desktopOwner): place our widget directly AFTER
+        // the lowest visible app, which puts it strictly BELOW every open app and strictly ABOVE desktopOwner!
+        return firstNonSelf;
+    }
+
+    /// <summary>
+    /// Anchors the desktop widget directly above the Windows desktop shell (WorkerW/Progman)
+    /// and strictly beneath every other normal application window — NEVER using HWND_TOP.
+    /// Works seamlessly both during normal work (under all apps) and during Win+D (visible above raised WorkerW).
+    /// </summary>
+    public static void PlaceDirectlyAboveDesktop(Window window, IntPtr? cachedDesktopOwner = null)
     {
         var hwnd = new WindowInteropHelper(window).Handle;
         if (hwnd == IntPtr.Zero) return;
 
-        IntPtr desktopOwner = GetDesktopShellOwnerHandle();
-        if (desktopOwner != IntPtr.Zero)
+        IntPtr desktopOwner = cachedDesktopOwner ?? GetDesktopShellOwnerHandle();
+        if (desktopOwner != IntPtr.Zero && GetWindowLongPtrCompat(hwnd, GwlHwndParent) != desktopOwner)
         {
             SetWindowLongPtrCompat(hwnd, GwlHwndParent, desktopOwner);
         }
@@ -450,13 +522,51 @@ public static class Win32Helper
             ShowWindow(hwnd, SwRestore);
         }
 
-        SetWindowPos(hwnd, HwndTop, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
+        IntPtr insertAfter = ResolveDesktopAnchorInsertAfter(hwnd, desktopOwner, out bool alreadyAnchored);
+        if (alreadyAnchored)
+        {
+            return;
+        }
+
+        SetWindowPos(hwnd, insertAfter, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
+    }
+
+    /// <summary>
+    /// Checks whether any other visible non-TopMost application window currently sits below <paramref name="myHwnd"/>
+    /// (above the desktop shell). Used in non-pinned DesktopBottom mode to avoid unnecessary Z-order churn.
+    /// </summary>
+    private static bool HasVisibleAppBelow(IntPtr myHwnd, IntPtr desktopOwner)
+    {
+        IntPtr cur = GetWindow(myHwnd, GwHwndNext);
+        int guard = 0;
+        while (cur != IntPtr.Zero && cur != desktopOwner && guard++ < 256)
+        {
+            if (IsWindowVisible(cur) && !IsDesktopShellWindow(cur))
+            {
+                string cls = GetWindowClassName(cur);
+                if (!cls.Equals("Progman", StringComparison.Ordinal) &&
+                    !cls.Equals("WorkerW", StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+            cur = GetWindow(cur, GwHwndNext);
+        }
+        return false;
     }
 
     public static void SendToDesktopBottom(Window window)
     {
         var hwnd = new WindowInteropHelper(window).Handle;
         if (hwnd == IntPtr.Zero) return;
+
+        // If pinned to desktopOwner, always keep it anchored right above the live desktopOwner (below all open apps).
+        IntPtr owner = GetWindowLongPtrCompat(hwnd, GwlHwndParent);
+        if (owner != IntPtr.Zero)
+        {
+            PlaceDirectlyAboveDesktop(window);
+            return;
+        }
 
         SetWindowPos(hwnd, HwndBottom, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
     }
@@ -478,18 +588,55 @@ public static class Win32Helper
     }
 
     /// <summary>
-    /// Locks the desktop widget's Z-order during click activation and content resizes
-    /// (by asserting SWP_NOZORDER) so it neither jumps over foreground apps nor dips
-    /// beneath the desktop wallpaper and bounces back.
+    /// Keeps the desktop widget strictly beneath all other applications during clicks, activations,
+    /// and resizes: if already anchored directly above the desktop shell, asserts SWP_NOZORDER
+    /// (zero flicker); if anything pushed it above another app, smoothly redirects hWndInsertAfter
+    /// straight back underneath all open apps in the same WM_WINDOWPOSCHANGING pass.
     /// </summary>
-    public static void ForceBottomInWindowPosChanging(IntPtr lParam)
+    public static void ForceBottomInWindowPosChanging(IntPtr hwnd, IntPtr lParam, bool isDesktopPinned)
     {
         var pos = Marshal.PtrToStructure<WindowPos>(lParam);
         if ((pos.Flags & SwpNoZOrder) != 0)
         {
             return;
         }
-        pos.Flags |= SwpNoZOrder;
+
+        if (isDesktopPinned)
+        {
+            IntPtr desktopOwner = GetWindowLongPtrCompat(hwnd, GwlHwndParent);
+            if (desktopOwner == IntPtr.Zero || !IsDesktopShellWindow(desktopOwner))
+            {
+                desktopOwner = GetDesktopShellOwnerHandle();
+            }
+
+            IntPtr insertAfter = ResolveDesktopAnchorInsertAfter(hwnd, desktopOwner, out bool alreadyAnchored);
+            if (alreadyAnchored)
+            {
+                pos.Flags |= SwpNoZOrder;
+            }
+            else
+            {
+                pos.HwndInsertAfter = insertAfter;
+            }
+            Marshal.StructureToPtr(pos, lParam, fDeleteOld: true);
+            return;
+        }
+
+        // Classic DesktopBottom (unpinned): keep below all other visible apps without flicker.
+        if (pos.HwndInsertAfter == HwndBottom)
+        {
+            return;
+        }
+
+        IntPtr shellOwner = GetDesktopShellOwnerHandle();
+        if (!HasVisibleAppBelow(hwnd, shellOwner))
+        {
+            pos.Flags |= SwpNoZOrder;
+        }
+        else
+        {
+            pos.HwndInsertAfter = HwndBottom;
+        }
         Marshal.StructureToPtr(pos, lParam, fDeleteOld: true);
     }
 
