@@ -50,6 +50,7 @@ public partial class MainWindow : Window
     private bool _isAcrylicApplied;
     private bool _isExiting;
     private IntPtr _foregroundEventHook;
+    private IntPtr _minimizeEndEventHook;
     private Win32Helper.WinEventDelegate? _foregroundEventCallback;
     private bool _suppressBottomForce;
     private string? _editingReminderId;
@@ -1098,6 +1099,14 @@ public partial class MainWindow : Window
             0,
             0,
             Win32Helper.WinEventOutOfContext);
+        _minimizeEndEventHook = Win32Helper.SetWinEventHook(
+            Win32Helper.EventSystemMinimizeEnd,
+            Win32Helper.EventSystemMinimizeEnd,
+            IntPtr.Zero,
+            _foregroundEventCallback,
+            0,
+            0,
+            Win32Helper.WinEventOutOfContext);
     }
 
     private UpdatePromptWindow? _updatePromptWindow;
@@ -1121,18 +1130,15 @@ public partial class MainWindow : Window
 
         EnsurePinnedUnderOtherWindows();
 
-        if (_settings.Win11WidgetOnlyMode && Win32Helper.IsDesktopShellWindow(hwnd))
+        // Re-verify once after capture overlays (e.g. Zalo Ctrl+Shift+S) or Win+D animations finish (~180ms).
+        // O(1) no-op when already strictly beneath all open applications; NEVER calls HWND_TOP or HWND_NOTOPMOST.
+        _ = Task.Delay(180).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
         {
-            // Re-anchor once after Windows 11 Win+D Show Desktop animation finishes (~90ms).
-            // Never uses HWND_TOP: if other apps remain open above the desktop, widget stays underneath them.
-            _ = Task.Delay(90).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+            if (IsVisible && !_isSettingsPreviewActive && IsDesktopBottomModeActive())
             {
-                if (IsVisible && !_isSettingsPreviewActive && IsDesktopBottomModeActive())
-                {
-                    EnsurePinnedUnderOtherWindows();
-                }
-            }));
-        }
+                EnsurePinnedUnderOtherWindows();
+            }
+        }));
     }
 
     private void EnsurePinnedUnderOtherWindows()
@@ -1311,6 +1317,11 @@ public partial class MainWindow : Window
         {
             Win32Helper.UnhookWinEvent(_foregroundEventHook);
             _foregroundEventHook = IntPtr.Zero;
+        }
+        if (_minimizeEndEventHook != IntPtr.Zero)
+        {
+            Win32Helper.UnhookWinEvent(_minimizeEndEventHook);
+            _minimizeEndEventHook = IntPtr.Zero;
         }
         _settingsWindow?.Close();
         _dateLookupWindow?.Close();
